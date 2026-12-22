@@ -1,0 +1,162 @@
+===1 Sa-Token拦截/放行===
+cmpp-framework/src/main/java/com/cmpp/framework/security/SaTokenConfig.java:3:import cn.dev33.satoken.interceptor.SaInterceptor;
+cmpp-framework/src/main/java/com/cmpp/framework/security/SaTokenConfig.java:25:        registry.addInterceptor(new SaInterceptor(handle -> StpUtil.checkLogin()))
+cmpp-framework/src/main/java/com/cmpp/framework/security/SaTokenConfig.java:26:                .addPathPatterns("/**")
+cmpp-framework/src/main/java/com/cmpp/framework/security/SaTokenConfig.java:27:                .excludePathPatterns(
+cmpp-framework/src/main/java/com/cmpp/framework/security/SaTokenConfig.java:54:        // 注册在 SaInterceptor 之后, 未登录请求已被 SaInterceptor 拦截(放行路径内部再判 isLogin)。
+cmpp-framework/src/main/java/com/cmpp/framework/security/SaTokenConfig.java:56:                .addPathPatterns("/**");
+===2 openapi文件+签名===
+controller/OpenApiRuntimeController.java
+controller/OpenInterfaceController.java
+entity/OpenApiCallLog.java
+entity/OpenInterface.java
+mapper/OpenApiCallLogMapper.java
+mapper/OpenInterfaceMapper.java
+service/impl/OpenApiCallLogServiceImpl.java
+service/impl/OpenInterfaceServiceImpl.java
+service/OpenApiCallLogService.java
+service/OpenApiRuntimeService.java
+service/OpenInterfaceService.java
+===3 form包文件===
+controller/FormController.java
+convert/LegacyFormConfigConverter.java
+dto/FormFieldError.java
+entity/FormData.java
+entity/FormDef.java
+entity/FormDefVersion.java
+hook/FormDataHook.java
+hook/FormHookDispatcher.java
+mapper/FormDataMapper.java
+mapper/FormDefMapper.java
+mapper/FormDefVersionMapper.java
+service/FormService.java
+service/impl/FormServiceImpl.java
+validator/FormDataValidator.java
+===4 资源分块/文件夹端点===
+40:    @PostMapping("/upload")
+49:    @GetMapping("/page")
+62:    @GetMapping("/stats")
+69:    @GetMapping("/{id}")
+76:    @PutMapping("/{id}")
+83:    @DeleteMapping("/{id}")
+91:    @GetMapping("/{id}/content")
+98:    @PutMapping("/{id}/content")
+108:    @GetMapping("/folder/list")
+115:    @PostMapping("/folder")
+122:    @PutMapping("/folder/{id}")
+135:    @DeleteMapping("/folder/{id}")
+145:    @PostMapping("/import")
+===5 schedule包===
+controller/MonitorMetricController.java
+controller/SchedTaskController.java
+engine/DynamicScheduleManager.java
+engine/SchedTaskExecutor.java
+entity/MonitorMetricLog.java
+entity/SchedTask.java
+entity/SchedTaskLog.java
+mapper/MonitorMetricLogMapper.java
+mapper/SchedTaskLogMapper.java
+mapper/SchedTaskMapper.java
+service/MonitorMetricService.java
+service/SchedTaskService.java
+===6 migration各域脚本===
+--user:
+export_legacy_users.py
+import_users.py
+--usergroup:
+export_legacy_user_groups.py
+import_user_groups.py
+--form:
+export_legacy_forms.py
+import_legacy_forms.py
+inventory_frm_tables.py
+migrate_frm_data.py
+--script:
+export_legacy_scripts.py
+import_legacy_scripts.py
+--publish:
+export_legacy_dynamic_config.py
+export_legacy_dynamic_pages.py
+export_legacy_dynamic_r.py
+import_legacy_dynamic_pages.py
+seed_demo_stage8.py
+--schedule:
+export_legacy_monitor.py
+import_monitor.py
+--resource:
+export_legacy_resource.py
+import_resource.py
+--openapi:
+export_legacy_interface.py
+import_open_interface.py
+--subscription:
+export_legacy_subscription.py
+import_subscription.py
+--node-message:
+export_legacy_node_message.py
+import_node_message.py
+--node-portal:
+export_legacy_node_portal.py
+import_node_portal.py
+README.md
+--workflow:
+export_legacy_wf.py
+import_legacy_wf.py
+input
+migrate_workflow.py
+===7 proxy/jslog/tablebak/lark===
+===8 workflow挂起/恢复/重试端点===
+page")
+definitions")
+deploy")
+xml")
+versions")
+{version}")
+binding")
+start")
+page")
+{id}")
+terminate")
+todo")
+done")
+complete")
+records")
+todo-enhanced")
+claim")
+unclaim")
+transfer")
+delegate")
+resolve")
+events")
+suspend")
+activate")
+{processDefinitionId}")
+start-by-form")
+detail-with-form")
+import-legacy")
+import")
+import")
+import")
+process-defs")
+schedule-tasks")
+system-tasks")
+archives")
+===9 publish包+芯片===
+controller/PageDefController.java
+controller/PublishMonitorController.java
+controller/PublishRuntimeController.java
+controller/TemplateController.java
+controller/TemplateVersionController.java
+engine/EnvDirectiveModel.java
+engine/PublishCacheManager.java
+engine/PublishRenderService.java
+entity/PageAccessLog.java
+entity/PageDef.java
+entity/TemplateDef.java
+entity/TemplateVersion.java
+mapper/PageAccessLogMapper.java
+mapper/PageDefMapper.java
+mapper/TemplateDefMapper.java
+mapper/TemplateVersionMapper.java
+service/PageDefService.java
+service/TemplateVersionService.java

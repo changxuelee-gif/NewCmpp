@@ -1,0 +1,72 @@
+# ===== Java / Maven =====
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+hs_err_pid*
+replay_pid*
+
+# ===== Node / 前端（pnpm + Vite）=====
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vite/
+frontend/coverage/
+# 前端本地环境变量（仅保留示例模板）
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# ===== Python / 迁移工具 =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# ===== 旧数据迁移导出的真实数据（含旧生产用户 / 业务 / 工作流 JSON），一律不入库 =====
+# 迁移脚本源码保留，output 目录为一次性导出产物，请勿提交
+migration/**/output/
+
+# ===== IDE / 编辑器 =====
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# ===== 运行时数据 / 日志 / 密钥 =====
+data/
+logs/
+*.log
+deploy/.env
+upload/
+# 本地覆盖配置（含真实口令），仅保留 .env.example 模板
+application-local.yml
+application-local.yaml
+application-local.properties
+
+# ===== 临时 / 备份文件 =====
+*.tmp
+*.bak
+*.orig
+*.backup
+
+# ===== 构建产物 / 压缩包 =====
+*.zip
+*.tar
+*.tar.gz
+*.tgz

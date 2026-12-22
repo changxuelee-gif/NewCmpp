@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  阶段14h 流程实例监控分页下推(开发者 licx 2026-12)
+  只读 Flowable 历史表 ACT_HI_PROCINST(h) + 引擎定义表 ACT_RE_PROCDEF(d) + CMPP 扩展 wf_process_ext(e)。
+  - h 表无流程定义名冗余列, 定义名经 ACT_RE_PROCDEF.NAME_ 关联(按 PROC_DEF_ID_ 主键, 一对一不重复);
+  - 节点归属经相关子查询取 wf_process_ext.node_id(取最早一条未删除扩展, 对齐 selectOne limit 1);
+  - nodeFilter 非空时子查询结果必须等于该值, 子查询为 NULL(定义未绑定扩展)的实例自然被排除,
+    与旧内存逻辑"显式/scope=2 时 instNodeId=null 不命中"完全一致;
+  - nodeFilter 为空时不施加节点条件, LEFT JOIN 保留未绑定扩展的历史实例(admin/开关关/scope1/scope3)。
+-->
+<mapper namespace="com.cmpp.business.workflow.mapper.WfInstancePageMapper">
+
+    <sql id="instancePageWhere">
+        <where>
+            <if test="nodeFilter != null">
+                AND (
+                    SELECT e.node_id
+                    FROM wf_process_ext e
+                    WHERE e.process_def_id = h.PROC_DEF_ID_
+                      AND e.deleted = 0
+                    ORDER BY e.id ASC
+                    LIMIT 1
+                ) = #{nodeFilter}
+            </if>
+            <if test="startUserFilter != null and startUserFilter != ''">
+                AND h.START_USER_ID_ = #{startUserFilter}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    h.BUSINESS_KEY_ LIKE CONCAT('%', #{keyword}, '%')
+                    OR h.NAME_ LIKE CONCAT('%', #{keyword}, '%')
+                    OR d.NAME_ LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="countInstancePage" resultType="long">
+        SELECT COUNT(1)
+        FROM ACT_HI_PROCINST h
+        LEFT JOIN ACT_RE_PROCDEF d ON d.ID_ = h.PROC_DEF_ID_
+        <include refid="instancePageWhere"/>
+    </select>
+
+    <select id="selectInstancePageIds" resultType="java.lang.String">
+        SELECT h.ID_
+        FROM ACT_HI_PROCINST h
+        LEFT JOIN ACT_RE_PROCDEF d ON d.ID_ = h.PROC_DEF_ID_
+        <include refid="instancePageWhere"/>
+        ORDER BY h.START_TIME_ DESC, h.ID_ DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+
+</mapper>

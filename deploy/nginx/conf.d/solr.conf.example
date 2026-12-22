@@ -1,0 +1,38 @@
+# =====================================================================
+# CMPP 阶段10d - 可选: Nginx 反代 Solr 管理/查询接口 (licx 2026-12)
+# ---------------------------------------------------------------------
+# 本文件是【片段模板】, 不会被默认加载(主 compose 只挂载 cmpp.conf)。
+#
+# 启用步骤(二选一):
+#  方式A(推荐, 不改动默认 server): 把下面 location 块复制进
+#        deploy/nginx/conf.d/cmpp.conf 的 server { ... } 内, 然后
+#        docker compose -f deploy/docker-compose.yml restart nginx
+#  方式B(独立端口 8081): 把本文件整体改为一个完整 server 块并在
+#        docker-compose.yml 的 nginx.ports 增加 "8081:8081", 再把本文件
+#        挂载为 /etc/nginx/conf.d/solr.conf。
+#
+# 前置: 已用 `docker compose --profile solr up -d` 启动 solr, 或外接 Solr。
+# 注意: 不要在 solr 主机未就绪时让 nginx 静态解析 http://solr:8983,
+#       否则 nginx 启动阶段解析 upstream 失败会退出; 用变量 proxy_pass
+#       或确保 solr 先启动/网络可达。
+# =====================================================================
+
+# 复制到 cmpp.conf 的 server{} 内使用(保留 /solr/ 前缀):
+location /solr/ {
+    proxy_pass http://solr:8983/solr/;
+    proxy_http_version 1.1;
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;
+    proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 60s;
+    # Solr 开启 Basic Auth 时取消下一行注释并替换为实际 base64(user:pass):
+    # proxy_set_header Authorization "Basic <base64(username:password)>";
+}
+
+# 说明:
+# 1) 后端 SolrSearchEngine 默认直连 CMPP_SOLR_BASE_URL(容器内 http://solr:8983/solr),
+#    不经过 Nginx; 本反代仅用于运维浏览器访问 Solr 控制台/查询。
+# 2) 生产环境建议只在内网/堡垒机暴露 Solr, 不要把 /solr/ 直接暴露公网。
+# 3) 旧 shoufeng_varnish 的前台缓存/负载由本平台 nginx + 可选 CDN 承接,
+#    详见 docs/阶段10d-独立服务切换与下线手册.md。

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- cmpp-system: 系统管理域(用户/角色/菜单/节点/字典/日志), 阶段1 落地 RBAC 与多频道 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.cmpp</groupId>
+        <artifactId>cmpp-new-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>cmpp-system</artifactId>
+    <name>cmpp-system</name>
+    <description>用户、角色、菜单、频道节点、字典与操作日志</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.cmpp</groupId>
+            <artifactId>cmpp-framework</artifactId>
+        </dependency>
+    </dependencies>
+</project>

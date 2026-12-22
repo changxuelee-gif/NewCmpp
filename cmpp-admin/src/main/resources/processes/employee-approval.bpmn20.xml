@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CMPP 阶段2 内置演示流程: 员工入职两级审批(主管 -> 管理员终审), 支持同意/驳回分支
+  开发者: licx 2026-12
+  说明:
+    1) userTask 的 assignee 使用表达式 ${assignee}, 启动流程时由后端写入当前登录用户 ID,
+       与 Sa-Token loginId 对齐, 待办按 taskAssignee 查询; 演示环境两级均分配给发起人(admin)。
+    2) 审批完成时必须传入流程变量 approved(true=同意 / false=驳回), 排他网关据此路由。
+    3) 本文件放 classpath:/processes/, Flowable starter 启动时自动部署;
+       已附带 BPMNDI 图形坐标段, 供前端 bpmn-js 可视化设计器直接回显画布。
+    4) 布局: 同意主链横向排布(y=200), 两条驳回分支汇入下方 endReject(y=420)。
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+             targetNamespace="http://cmpp.com/workflow">
+
+  <process id="employee_approval" name="员工入职审批流(演示)" isExecutable="true">
+    <startEvent id="start" name="发起申请"/>
+    <sequenceFlow id="f-start-leader" sourceRef="start" targetRef="leaderTask"/>
+
+    <userTask id="leaderTask" name="部门主管审批" flowable:assignee="${assignee}"/>
+    <sequenceFlow id="f-leader-gw" sourceRef="leaderTask" targetRef="gwLeader"/>
+
+    <exclusiveGateway id="gwLeader" name="主管审批结果"/>
+    <sequenceFlow id="f-leader-ok" sourceRef="gwLeader" targetRef="hrTask">
+      <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f-leader-reject" sourceRef="gwLeader" targetRef="endReject">
+      <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+    </sequenceFlow>
+
+    <userTask id="hrTask" name="管理员终审" flowable:assignee="${assignee}"/>
+    <sequenceFlow id="f-hr-gw" sourceRef="hrTask" targetRef="gwHr"/>
+
+    <exclusiveGateway id="gwHr" name="终审结果"/>
+    <sequenceFlow id="f-hr-ok" sourceRef="gwHr" targetRef="endApprove">
+      <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="f-hr-reject" sourceRef="gwHr" targetRef="endReject">
+      <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+    </sequenceFlow>
+
+    <endEvent id="endApprove" name="审批通过"/>
+    <endEvent id="endReject" name="审批驳回"/>
+  </process>
+
+  <!-- BPMNDI 图形交换信息: bpmn-js 设计器据此渲染节点与连线坐标 -->
+  <bpmndi:BPMNDiagram id="BPMNDiagram_employee_approval">
+    <bpmndi:BPMNPlane id="BPMNPlane_employee_approval" bpmnElement="employee_approval">
+      <bpmndi:BPMNShape id="shape_start" bpmnElement="start">
+        <dc:Bounds x="80" y="182" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_leaderTask" bpmnElement="leaderTask">
+        <dc:Bounds x="180" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_gwLeader" bpmnElement="gwLeader">
+        <dc:Bounds x="330" y="178" width="44" height="44"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_hrTask" bpmnElement="hrTask">
+        <dc:Bounds x="430" y="160" width="100" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_gwHr" bpmnElement="gwHr">
+        <dc:Bounds x="580" y="178" width="44" height="44"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_endApprove" bpmnElement="endApprove">
+        <dc:Bounds x="700" y="182" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="shape_endReject" bpmnElement="endReject">
+        <dc:Bounds x="584" y="420" width="36" height="36"/>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNEdge id="edge_f_start_leader" bpmnElement="f-start-leader">
+        <di:waypoint x="116" y="200"/>
+        <di:waypoint x="180" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f_leader_gw" bpmnElement="f-leader-gw">
+        <di:waypoint x="280" y="200"/>
+        <di:waypoint x="330" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f_leader_ok" bpmnElement="f-leader-ok">
+        <di:waypoint x="374" y="200"/>
+        <di:waypoint x="430" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f_leader_reject" bpmnElement="f-leader-reject">
+        <di:waypoint x="352" y="222"/>
+        <di:waypoint x="352" y="438"/>
+        <di:waypoint x="584" y="438"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f_hr_gw" bpmnElement="f-hr-gw">
+        <di:waypoint x="530" y="200"/>
+        <di:waypoint x="580" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f_hr_ok" bpmnElement="f-hr-ok">
+        <di:waypoint x="624" y="200"/>
+        <di:waypoint x="700" y="200"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge_f_hr_reject" bpmnElement="f-hr-reject">
+        <di:waypoint x="602" y="222"/>
+        <di:waypoint x="602" y="420"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

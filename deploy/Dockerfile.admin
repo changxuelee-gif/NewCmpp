@@ -1,0 +1,22 @@
+# =====================================================================
+# CMPP 后端运行镜像 (licx 2026-12)
+# 设计: 直接使用本地预构建 jar, 不在 Docker 镜像内联网编译(符合本地打包交付偏好)。
+# 前置: 已在 cmpp-new 根目录执行  mvn -DskipTests clean package
+#       产物: cmpp-admin/target/cmpp-admin.jar
+# 构建: docker build -f deploy/Dockerfile.admin -t cmpp-admin:1.0.0 .
+# =====================================================================
+FROM eclipse-temurin:17-jre
+LABEL maintainer="licx"
+LABEL description="CMPP 内容管理与动态发布平台 - 后端(全新重构)"
+
+WORKDIR /app
+
+# 复制本地预构建的可执行 jar(多模块 admin 启动模块 finalName=cmpp-admin)
+COPY cmpp-admin/target/cmpp-admin.jar /app/cmpp-admin.jar
+
+EXPOSE 8080
+
+# 容器内 JVM 参数可通过环境变量 JAVA_OPTS 覆盖
+ENV JAVA_OPTS="-Xms512m -Xmx1024m -Dfile.encoding=UTF-8"
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/cmpp-admin.jar"]

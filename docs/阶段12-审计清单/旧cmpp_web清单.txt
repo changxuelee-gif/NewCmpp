@@ -1,0 +1,355 @@
+### cmpp_web java count
+     267
+### Action classes
+cmpp_web/src/main/java/com/ifeng/cmpp/action/adapter/SysDocAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/adapter/XAdapterAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/adapter/XFormAdapterAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/AuthorityAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/CkUploadAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/DataAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/DataProviderAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/DebugLogAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/DevelopMgrAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/dynamic/DynamicAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/dynamic2/Dynamic2Action.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/FileUploadAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/ImgUploadAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/IntelliImageCutAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/interf/InterfaceAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/interf/InterfaceManageAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/lark/IdxAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/lark/LarkAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/lark/LogicAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/lark/TemplateAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/ListConfigAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/message/MessageAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/monitor/ServiceAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/NodeAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/online/OnlineAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/ProxyAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/RandomAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/resource/FileMgrAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/resource/FolderMgrAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/resource/ResourceMgrAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/resource/service/ResourceBizService.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/resource/util/FileUtil.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/resource/util/FolderUtil.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/RuntimeMgrAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/script/ScriptAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/script/ScriptDebugAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/script/ScriptThreadAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/ScriptTreeAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/search/NewSearchAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/source/SourceAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/tableBak/TableBakAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/TaskAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/upload/PauseResumeUploadAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/upload/util/FileOperator.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/upload/util/UploadUtil.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/version/VersionAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/workflow/WorkflowAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/workflow/WorkflowMgrAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/workflow/WorkflowStatusAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/xform/SearchAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/xform/TemplateAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/xform/TemplateCtrAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/xform/TplFormAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/xform/XformAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/XFormAction.java
+cmpp_web/src/main/java/com/ifeng/cmpp/action/XListAction.java
+### struts action names
+<action name="authority"
+<action name="ckupload"
+<action name="data"
+<action name="dataProvider"
+<action name="developMgr"
+<action name="dynamic"
+<action name="dynamic2"
+<action name="fileList"
+<action name="fileMgr"
+<action name="folderMgr"
+<action name="getScriptLog"
+<action name="if_*"
+<action name="imgupload"
+<action name="index"
+<action name="intelliImage"
+<action name="interface_*"
+<action name="interface_mgr"
+<action name="jsLog"
+<action name="lark"
+<action name="list"
+<action name="listConfig"
+<action name="loginAuth"
+<action name="message"
+<action name="newSearch"
+<action name="node"
+<action name="online"
+<action name="pauseResumeUpload"
+<action name="proxy"
+<action name="randomCaptche"
+<action name="resourceMgr"
+<action name="rtMgr"
+<action name="script"
+<action name="scriptdebug"
+<action name="scriptMgr"
+<action name="scriptThreadMgr"
+<action name="scriptTree"
+<action name="search"
+<action name="searchScriptLog"
+<action name="service"
+<action name="source"
+<action name="sysDoc"
+<action name="sysIdx"
+<action name="sysLogic"
+<action name="sysTemplate"
+<action name="tabBak"
+<action name="task"
+<action name="template"
+<action name="templatectr"
+<action name="test"
+<action name="tplform"
+<action name="upload"
+<action name="version"
+<action name="view"
+<action name="workflow"
+<action name="workflowMgr"
+<action name="workflowMonitor"
+<action name="xadapter"
+<action name="xform"
+<action name="xformAdapter"
+<action name="xlist_auth"
+<action name="xlist_noauth"
+<action name="xlist"
+### FTL develop count
+     134
+### FTL runtime count
+      45
+### FTL develop list
+adapter/fieldAdapterCfg.ftl
+adapter/sysFormFieldAdapterCfg.ftl
+authority/group_manager.ftl
+authority/group_permissions.ftl
+authority/group_userList.ftl
+authority/loginByGoogleAuthen.ftl
+authority/loginByVerifyCode.ftl
+authority/user_manager.ftl
+authority/user_permissions.ftl
+ccflow/ftl/data.ftl
+ccflow/ftl/list.ftl
+ccflow/ftl/listPlus.ftl
+ccflow/ftl/monitor/instanceList.ftl
+ccflow/ftl/monitor/statusInfo.ftl
+ccflow/ftl/save.ftl
+ccflow/index.ftl
+ccflow/instanceList.ftl
+ccflow/list.ftl
+ccflow/monitor.ftl
+data/data.ftl
+data/delete.ftl
+data/dycPageData.ftl
+data/list.ftl
+data/save.ftl
+dynamic/chart.ftl
+dynamic/dynStatus.ftl
+dynamic/index.ftl
+dynamic/list.ftl
+dynamic/listData.ftl
+dynamic/pagedDynStatus.ftl
+dynamic/pageStatusDetail.ftl
+dynamic/previewDynPage.ftl
+dynamic/return.ftl
+dynamic/view.ftl
+dynamic2/dycData.ftl
+dynamic2/dycPlusPageData.ftl
+dynamic2/index.ftl
+dynamic2/list.ftl
+dynamic2/return.ftl
+dynamic2/view.ftl
+formMgr.ftl
+index.ftl
+interface/index.ftl
+interface/list.ftl
+interface/msg.ftl
+interface/view.ftl
+jsLog/debugLog.ftl
+monitor/chart.ftl
+monitor/logRecord.ftl
+monitor/monitorCurrentState.ftl
+monitor/monitorDetail.ftl
+monitor/monitorErrPage.ftl
+monitor/monitorOverview.ftl
+monitor/monitorTaskPage.ftl
+monitor/pagedErr.ftl
+monitor/pagedLog.ftl
+monitor/pagedStatus.ftl
+monitor/pagedTask.ftl
+node/list.ftl
+node/view.ftl
+script/default/adapter_columnsysform.ftl
+script/default/adapter_docsysform.ftl
+script/default/after_save.ftl
+script/default/before_save.ftl
+script/default/interf.ftl
+script/default/preview.ftl
+script/default/process_condition.ftl
+script/default/process.ftl
+script/default/publish.ftl
+script/default/serverInject.ftl
+script/default/task.ftl
+script/ftl/commonScript.ftl
+script/ftl/commonScriptList.ftl
+script/ftl/debug.ftl
+script/ftl/json.ftl
+script/ftl/openandsave.ftl
+script/ftl/replaceScriptResult.ftl
+script/ftl/result.ftl
+script/ftl/searchScript.ftl
+script/ftl/searchValue.ftl
+script/index.ftl
+script/indexEx.ftl
+script/plist.ftl
+script/scriptdoc.ftl
+script/scriptMgr.ftl
+script/scriptThreadList.ftl
+script/sScriptResult.ftl
+script/test/index.ftl
+script/versionList.ftl
+scriptTree.ftl
+source/add.ftl
+source/fieldList.ftl
+source/index.ftl
+source/list.ftl
+source/replayStatus.ftl
+source/subscribeList.ftl
+source/viewSource.ftl
+source/viewSubscribe.ftl
+tableBak/tabBak.ftl
+task/list.ftl
+task/msg.ftl
+task/running_task.ftl
+task/searchScriptResult.ftl
+task/view.ftl
+xform/designer.ftl
+xform/export.ftl
+xform/formconfig.ftl
+xform/formDescription.ftl
+xform/formDescriptionIndex.ftl
+xform/formDesign.ftl
+xform/formlistconfig.ftl
+xform/formManage.ftl
+xform/formTemplate.ftl
+xform/import.ftl
+xform/render.ftl
+xform/saveConfig.ftl
+xform/saveviewconfig.ftl
+xform/viewFormManage.ftl
+xform/viewManage.ftl
+xform/viewMgr.ftl
+xform/xControl/CheckBox.ftl
+xform/xControl/ListBox.ftl
+xform/xControl/TextBox.ftl
+xlist/formListManage_default.ftl
+xlist/formListManage_sql.ftl
+xlist/formListManage_url.ftl
+xlist/listConfig.ftl
+xlist/listDataSource.ftl
+xlist/listManage_0.ftl
+xlist/listManage_bak.ftl
+xlist/listManage_default.ftl
+xlist/listManage_sql.ftl
+xlist/listManage_url.ftl
+xlist/listManage.ftl
+### FTL runtime list
+changelog_runtime.ftl
+index - bak.ftl
+index_preview.ftl
+index.ftl
+interface/index.ftl
+message/message.ftl
+message/msgList.ftl
+proxy/index.ftl
+resource/data.ftl
+resource/file/customDirUpload.ftl
+resource/file/list.ftl
+resource/folder/msg.ftl
+resource/folder/newFolder.ftl
+resource/list.ftl
+resource/msg.ftl
+script/log.ftl
+script/searchlog.ftl
+search/search.ftl
+template/add.ftl
+template/blockEditor.ftl
+template/build.ftl
+template/code.ftl
+template/design.ftl
+template/idxEditor.ftl
+template/preview-json.ftl
+template/preview.ftl
+templatectr/idxTypeList.ftl
+templatectr/list.ftl
+tplform/delete.ftl
+tplform/editor.ftl
+tplform/list.ftl
+tplform/list2.ftl
+tplform/listdata.ftl
+tplform/save.ftl
+xform/renderError.ftl
+xform/renderTpl.ftl
+xform/saveData.ftl
+xform/saveData2.ftl
+xform/viewConfig.ftl
+xform/viewData.ftl
+xlist/data.ftl
+xlist/delete.ftl
+xlist/list.ftl
+xlist/msg.ftl
+xlist/runScript.ftl
+### FTL other
+cmpp_web/src/main/webapp/config/developConfig.ftl
+cmpp_web/src/main/webapp/config/runtimeConfig.ftl
+cmpp_web/src/main/webapp/config/sysMenu.ftl
+cmpp_web/src/main/webapp/data/template/form/template_1.ftl
+cmpp_web/src/main/webapp/data/template/form/template_for_idxEditor.ftl
+cmpp_web/src/main/webapp/data/template/form/template_for_templateDesign.ftl
+cmpp_web/src/main/webapp/data/template/form/template_for_tuijianwei.ftl
+cmpp_web/src/main/webapp/data/template/list/listTemplate_1.ftl
+cmpp_web/src/main/webapp/data/template/list/listTemplate_default_1.ftl
+cmpp_web/src/main/webapp/data/template/list/listTemplate_group.ftl
+cmpp_web/src/main/webapp/data/template/list/listTemplate_sql_1.ftl
+cmpp_web/src/main/webapp/data/template/list/listTemplate_url_1.ftl
+cmpp_web/src/main/webapp/ftl/data.ftl
+cmpp_web/src/main/webapp/ftl/datalist.ftl
+cmpp_web/src/main/webapp/ftl/message.ftl
+cmpp_web/src/main/webapp/ftl/msg.ftl
+cmpp_web/src/main/webapp/ftl/online.ftl
+cmpp_web/src/main/webapp/ftl/result.ftl
+cmpp_web/src/main/webapp/ftl/uploadResult.ftl
+cmpp_web/src/main/webapp/index.ftl
+### mapper xml
+### task classes
+cmpp_web/src/main/java/com/ifeng/cmpp/task/CheckQueueQuarzJob.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/BaseCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/ClearDynPageStatusTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/CmppDBCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/DBCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/DynPageStatusCleanerTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/DynStatusUpdateTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/ImageCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/LegacyProcessContextCleanerTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/LogCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/MonitorLogCleanTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/OperLogCheck.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/ProcessDefinitionFileMonitorTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/QueueCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/RedisCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/SearchCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/SendFileCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/monitor/TextCheckTask.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/QuartzJob.java
+cmpp_web/src/main/java/com/ifeng/cmpp/task/TaskServer.java
+### interceptors
+cmpp_web/src/main/java/com/ifeng/cmpp/interceptor/AuthorizationInterceptor.java
+cmpp_web/src/main/java/com/ifeng/cmpp/interceptor/InterfaceInterceptor.java
+cmpp_web/src/main/java/com/ifeng/cmpp/interceptor/NoAuthorizationInterceptor.java
+cmpp_web/src/main/java/com/ifeng/cmpp/interceptor/RunTimeAuthorizationInterceptor.java

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  CMPP 阶段10d - Solr 字段清单参考 (licx 2026-12)
+  ------------------------------------------------------------------
+  Solr 9 默认使用 managed-schema(非本文件)。推荐用 init-solr.sh 的 Schema API 建字段;
+  本文件仅作为:
+    1) 新平台 SolrSearchEngine 写入字段的权威清单(与引擎代码保持一致);
+    2) 若运维选择 classic schema( schemaFactory=ClassicIndexSchemaFactory )时的片段参考。
+  字段名必须与 SolrSearchEngine.upsert 写入的 key 完全一致。
+-->
+<schema name="cmpp-node-index" version="1.6">
+  <uniqueKey>id</uniqueKey>
+
+  <!-- 业务数据 ID(字符串化, 避免 Long 精度问题) -->
+  <field name="id" type="string" indexed="true" stored="true" required="true"/>
+
+  <!-- 标题 / 正文: 中文分词, edismax qf=title^2 content_text -->
+  <field name="title" type="text_general" indexed="true" stored="true"/>
+  <field name="content_text" type="text_general" indexed="true" stored="true"/>
+
+  <!-- 归属与快照 -->
+  <field name="biz_type" type="string" indexed="true" stored="true"/>
+  <field name="node_id" type="string" indexed="true" stored="true"/>
+  <field name="form_id" type="string" indexed="true" stored="true"/>
+  <field name="fields_json" type="string" indexed="false" stored="true"/>
+  <field name="create_time" type="pdate" indexed="true" stored="true"/>
+
+  <!-- 检索默认字段(可选; 引擎已显式 edismax qf, 此处仅兜底) -->
+  <defaultSearchField>content_text</defaultSearchField>
+  <solrQueryParser defaultOperator="OR"/>
+
+  <fieldType name="string" class="solr.StrField" sortMissingLast="true"/>
+  <fieldType name="pdate" class="solr.DatePointField" docValues="true"/>
+  <fieldType name="text_general" class="solr.TextField" positionIncrementGap="100" multiValued="false">
+    <analyzer type="index">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.StopFilterFactory" ignoreCase="true" words="stopwords.txt" enablePositionIncrements="true"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.CJKWidthFilterFactory"/>
+      <filter class="solr.CJKBigramFilterFactory"/>
+    </analyzer>
+    <analyzer type="query">
+      <tokenizer class="solr.StandardTokenizerFactory"/>
+      <filter class="solr.StopFilterFactory" ignoreCase="true" words="stopwords.txt"/>
+      <filter class="solr.LowerCaseFilterFactory"/>
+      <filter class="solr.CJKWidthFilterFactory"/>
+      <filter class="solr.CJKBigramFilterFactory"/>
+    </analyzer>
+  </fieldType>
+</schema>

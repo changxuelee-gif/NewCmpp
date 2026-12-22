@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  CMPP 全新重构平台 - 父 POM
+  开发者: licx  2026-12 全新 greenfield 重构(脱离旧 com.ifeng/com.phtv 代码与缺失 jar)
+  技术栈: Spring Boot 3.3.x + JDK17 + MyBatis-Plus + Sa-Token + Redis + Knife4j(OpenAPI3)
+  说明: 阶段1 采用「模块化单体」—— Maven 多模块 + 包级边界, 阶段3 后可按业务边界拆分为独立服务(ADR-01)。
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.cmpp</groupId>
+    <artifactId>cmpp-new-parent</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>cmpp-new-parent</name>
+    <description>CMPP 凤凰内容管理与动态发布平台 - 全新重构工程(licx 2026-12)</description>
+
+    <modules>
+        <module>cmpp-common</module>
+        <module>cmpp-framework</module>
+        <module>cmpp-auth</module>
+        <module>cmpp-system</module>
+        <module>cmpp-business</module>
+        <module>cmpp-admin</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <mybatis-plus.version>3.5.9</mybatis-plus.version>
+        <!-- 阶段2: Flowable7 传递 mybatis 3.5.11 会与 MP3.5.9 冲突(缺 Configuration.parsePendingMethods),
+             统一锁定 3.5.16(MP3.5.9 要求版本, Flowable7 兼容) -->
+        <mybatis.version>3.5.16</mybatis.version>
+        <sa-token.version>1.39.0</sa-token.version>
+        <knife4j.version>4.5.0</knife4j.version>
+        <hutool.version>5.8.32</hutool.version>
+        <!-- 阶段2 审核工作流 Flowable 7 (ADR-03, 兼容 Spring Boot 3.3.x / JDK17) -->
+        <flowable.version>7.0.1</flowable.version>
+        <!-- 阶段7 脚本引擎 Rhino: 兼容旧 cmpp_script 的 JavaScript 脚本语法, 沙箱由本工程自研加固 -->
+        <rhino.version>1.7.15</rhino.version>
+        <!-- 阶段8 动态发布 FreeMarker: 替换旧 com.ifeng.cmpp.freemarker(2.3.x), 模板从 DB 字符串渲染 -->
+        <freemarker.version>2.3.33</freemarker.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- 内部模块 -->
+            <dependency>
+                <groupId>com.cmpp</groupId>
+                <artifactId>cmpp-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cmpp</groupId>
+                <artifactId>cmpp-framework</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cmpp</groupId>
+                <artifactId>cmpp-auth</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cmpp</groupId>
+                <artifactId>cmpp-system</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.cmpp</groupId>
+                <artifactId>cmpp-business</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- 统一锁定 MyBatis 核心版本, 覆盖 Flowable 传递的 3.5.11, 避免与 MyBatis-Plus 冲突 -->
+            <dependency>
+                <groupId>org.mybatis</groupId>
+                <artifactId>mybatis</artifactId>
+                <version>${mybatis.version}</version>
+            </dependency>
+
+            <!-- MyBatis-Plus (Spring Boot3) -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-core</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!-- MyBatis-Plus 3.5.9 起分页插件所需 JSqlParser 独立模块 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-annotation</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+
+            <!-- Sa-Token 鉴权 (Spring Boot3) -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot3-starter</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+
+            <!-- Knife4j OpenAPI3 (Jakarta) -->
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
+            </dependency>
+
+            <!-- Hutool 工具集 -->
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-core</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-json</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+
+            <!-- Flowable 工作流引擎(阶段2, ADR-03): 流程定义/实例/任务/历史, ACT_* 表由引擎自动维护 -->
+            <dependency>
+                <groupId>org.flowable</groupId>
+                <artifactId>flowable-spring-boot-starter-process</artifactId>
+                <version>${flowable.version}</version>
+            </dependency>
+
+            <!-- 阶段7 脚本引擎 Rhino(JavaScript): 旧 CMPP cmpp_script 模块基于 Mozilla Rhino, 重构后沿用引擎以平滑迁移脚本 -->
+            <dependency>
+                <groupId>org.mozilla</groupId>
+                <artifactId>rhino</artifactId>
+                <version>${rhino.version}</version>
+            </dependency>
+
+            <!-- 阶段8 动态发布 FreeMarker 模板引擎(旧 FreeMarkerHelper 平滑替换, 版本显式锁定) -->
+            <dependency>
+                <groupId>org.freemarker</groupId>
+                <artifactId>freemarker</artifactId>
+                <version>${freemarker.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- 全局依赖: 所有子模块统一获得 Lombok(编译期注解处理; optional 不向下传递, 但每个子模块自身直接继承) -->
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <configuration>
+                        <excludes>
+                            <exclude>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                            </exclude>
+                        </excludes>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

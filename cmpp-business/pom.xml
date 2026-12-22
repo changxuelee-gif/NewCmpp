@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- cmpp-business: 业务域聚合模块(阶段1 包内分域: form/content/resource/publish/monitor)
+     阶段3 可按边界拆分为 cmpp-form-engine / cmpp-content / cmpp-publish / cmpp-image 等独立模块(ADR-01)。 -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.cmpp</groupId>
+        <artifactId>cmpp-new-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>cmpp-business</artifactId>
+    <name>cmpp-business</name>
+    <description>表单引擎、内容、资源、动态发布、监控等业务域(模块化单体)</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.cmpp</groupId>
+            <artifactId>cmpp-framework</artifactId>
+        </dependency>
+        <!-- 阶段2 审核工作流 Flowable7 (ADR-03); 复用主 DataSource, ACT_* 表由引擎自动建/更新 -->
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring-boot-starter-process</artifactId>
+        </dependency>
+        <!-- 阶段7 脚本引擎 Rhino(JavaScript), 自研沙箱/插件/调试/版本 -->
+        <dependency>
+            <groupId>org.mozilla</groupId>
+            <artifactId>rhino</artifactId>
+        </dependency>
+        <!-- 阶段8 动态发布 FreeMarker 模板引擎(旧 com.ifeng.cmpp.freemarker.FreeMarkerHelper 平滑替换) -->
+        <dependency>
+            <groupId>org.freemarker</groupId>
+            <artifactId>freemarker</artifactId>
+        </dependency>
+    </dependencies>
+</project>

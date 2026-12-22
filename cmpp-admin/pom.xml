@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- cmpp-admin: 启动模块(聚合 auth/system/business), 含配置、Flyway 迁移脚本与可执行 jar -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.cmpp</groupId>
+        <artifactId>cmpp-new-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>cmpp-admin</artifactId>
+    <name>cmpp-admin</name>
+    <description>CMPP 后台管理启动模块(可执行 Spring Boot jar)</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.cmpp</groupId>
+            <artifactId>cmpp-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cmpp</groupId>
+            <artifactId>cmpp-system</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.cmpp</groupId>
+            <artifactId>cmpp-business</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <!-- Flyway 数据库版本迁移(阶段1 仅 MySQL) -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>cmpp-admin</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

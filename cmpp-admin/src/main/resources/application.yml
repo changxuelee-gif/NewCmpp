@@ -1,0 +1,139 @@
+# =====================================================================
+# CMPP 全新重构平台 - 主配置 (licx 2026-12)
+# 本地裸跑默认连 127.0.0.1 的 MySQL8/Redis7; 生产/Docker 用环境变量覆盖。
+# 环境变量: CMPP_DB_URL / CMPP_DB_USER / CMPP_DB_PASSWORD / CMPP_REDIS_HOST ...
+# =====================================================================
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: cmpp-admin
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 注意: characterEncoding 必须是 Java 字符集名 UTF-8(驱动自动映射 MySQL utf8mb4), 不能写 utf8mb4
+    url: ${CMPP_DB_URL:jdbc:mysql://127.0.0.1:3306/cmpp_new?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
+    username: ${CMPP_DB_USER:root}
+    password: ${CMPP_DB_PASSWORD:root}
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 3
+      connection-timeout: 30000
+      pool-name: CmppHikariPool
+  data:
+    redis:
+      host: ${CMPP_REDIS_HOST:127.0.0.1}
+      port: ${CMPP_REDIS_PORT:6379}
+      password: ${CMPP_REDIS_PASSWORD:}
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 16
+          max-idle: 8
+          min-idle: 2
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    encoding: UTF-8
+    baseline-on-migrate: true
+    baseline-version: 0
+    validate-on-migrate: true
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 100MB
+
+# Flowable 工作流引擎(阶段2, ADR-03): 复用主数据源, ACT_* 表由引擎自动建/更新
+flowable:
+  database-schema-update: true
+  async-executor-activate: false
+  history-level: full
+  process-definition-cache-limit: 100
+  check-process-definitions: true
+  process-definition-location-prefix: classpath:/processes/
+
+# MyBatis-Plus
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.cmpp.**.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+  global-config:
+    banner: false
+    db-config:
+      id-type: assign_id
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Sa-Token 鉴权
+sa-token:
+  token-name: Authorization
+  token-prefix: Bearer
+  timeout: 86400
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+
+# CMPP 业务配置
+cmpp:
+  captcha:
+    enabled: ${CMPP_CAPTCHA_ENABLED:true}
+  upload:
+    dir: ${CMPP_UPLOAD_DIR:./data/upload}
+  # 阶段9b-6b-2 行级数据权限灰度开关: 默认 false(关闭, 历史 SQL 行为不变, 平滑迁移);
+  # 开启后 content/form_def/sub_source 按角色 data_scope(1全部/2本节点/3本人) 追加过滤。
+  # 注意: 节点访问授权校验(普通用户显式越权 nodeId 返回 10003)不受此开关控制, 始终生效。
+  node:
+    isolation:
+      enabled: ${CMPP_NODE_ISOLATION_ENABLED:false}
+  # 阶段10d Solr 物理搜索适配(默认关闭; 无 Solr 时 SOLR 引擎优雅降级, LOCAL 本地引擎不受影响)
+  search:
+    solr:
+      enabled: "${CMPP_SOLR_ENABLED:false}"
+      default-base-url: "${CMPP_SOLR_BASE_URL:http://127.0.0.1:8983/solr}"
+      zk-host: "${CMPP_SOLR_ZK_HOST:}"
+      collection-prefix: "${CMPP_SOLR_COLLECTION_PREFIX:}"
+      connect-timeout-ms: 3000
+      read-timeout-ms: 8000
+      username: "${CMPP_SOLR_USERNAME:}"
+      password: "${CMPP_SOLR_PASSWORD:}"
+      commit-within-ms: 1000
+
+# Knife4j OpenAPI3 文档
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: default
+      paths-to-match: /api/v1/**
+
+# Actuator 健康检查
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+logging:
+  level:
+    com.cmpp: info
+    org.flywaydb: info
