@@ -211,7 +211,7 @@ UNION ALL SELECT 'sys_user_node', COUNT(*) FROM sys_user_node un JOIN sys_node n
 |---|---|---|---|---|---|
 | 2026-12-22 | P0-A Redis 会话本地验证 | Mac 本地 Docker | ✅ 重启不丢登录态 | 无 | licx |
 | 2026-12-22 | P0-B 配置/脚本静态校验 | Mac 本地 | ✅ `bash -n`、`docker compose config -q` 通过 | 无 | licx |
-| 2026-12-22 | P0-C 云主机 Linux 演练（MCP 受限容器 vm） | Ubuntu22.04 4C7.9G/9.7G | 🟡 后端/前端 Linux 构建✅、compose 校验✅、镜像拉取✅；容器运行时受非特权限制❌（详见 9.1） | 修复 `frontend/pnpm-workspace.yaml` 与 `deploy/install.sh` 5 处；完整起栈待特权 ECS | licx |
+| 2026-12-22 | P0-C 云主机 Linux 演练（MCP 受限容器 vm） | Ubuntu22.04 4C7.9G/9.7G | 🟡 后端/前端 Linux 构建✅、compose 校验✅、镜像拉取✅；容器运行时受非特权限制❌（详见 9.1） | 修复前端 pnpm 跨版本构建配置（package.json onlyBuiltDependencies）与 `deploy/install.sh` 5 处；完整起栈待特权 ECS | licx |
 | 待填 | P0-D SMOKE 清理 |  |  |  |  |
 | 待填 | #40 灰度/下线 |  |  |  |  |
 | 待填 | #49 远程拓扑验证 |  |  |  |  |
@@ -224,7 +224,7 @@ UNION ALL SELECT 'sys_user_node', COUNT(*) FROM sys_user_node un JOIN sys_node n
 
 1. 工具链：apt 安装 `docker.io 29.1.3` + `docker-compose-v2 2.40.3` + `openjdk-17-jdk-headless 17.0.21`；Maven 3.9.9 解压至 `/opt/apache-maven-3.9.9`（阿里云 mirror，`mvn -v` 自动使用 JDK17）。
 2. 后端：`mvn -B -DskipTests clean package` **BUILD SUCCESS**（1m46s），产物 `cmpp-admin/target/cmpp-admin.jar` 71M。
-3. 前端：修复 `frontend/pnpm-workspace.yaml` 后 `pnpm install` EXIT=0、`pnpm run build` EXIT=0（16.9s，`dist/` 3.5M）。
+3. 前端（云主机 pnpm 11.7）：`pnpm install` EXIT=0、`pnpm run build` EXIT=0（16.9s，`dist/` 3.5M）；跨版本入库方案见下方“修复 1”。
 4. 编排：`docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config -q` 通过（YAML/变量插值/compose v2 语法）。
 5. 镜像仓库：`docker pull hello-world` 成功（docker hub 出站可达，本机无需 registry mirror）。
 
@@ -239,7 +239,7 @@ UNION ALL SELECT 'sys_user_node', COUNT(*) FROM sys_user_node un JOIN sys_node n
 
 **演练中修复的交付物缺陷（已随本次提交）**：
 
-1. `frontend/pnpm-workspace.yaml`：原为 pnpm 交互生成的**字符串占位** `allowBuilds: {pkg: set this to true or false}`，pnpm 11.7 判定未批准 → `ERR_PNPM_IGNORED_BUILDS`、`pnpm install` 退出码 1，并拦截 `pnpm build` 前的依赖状态校验；改为 `allowBuilds: {pkg: true}` 布尔映射（格式经 `pnpm approve-builds --all` 实测写入）。
+1. **前端 pnpm 跨版本构建批准（含 CI 修复）**：云主机 pnpm 11.7 首次 install 自动生成 `frontend/pnpm-workspace.yaml`，其 `allowBuilds: {pkg: set this to true or false}` 为字符串占位，pnpm 11 判定未批准 → `ERR_PNPM_IGNORED_BUILDS`、install 退出码 1 并拦截 `pnpm build` 依赖校验；e6c15cd 一度写入 `allowBuilds: {pkg: true}` 布尔映射，但该键为 pnpm 11 格式，**CI 使用 pnpm 9 时报 `ERR_PNPM_INVALID_WORKSPACE_CONFIGURATION: packages field missing or empty`（e6c15cd 前端 job 失败根因）**。最终删除该 yaml，改用 pnpm 9/10/11 通用的 `frontend/package.json` → `pnpm.onlyBuiltDependencies`（esbuild、@parcel/watcher、vue-demi）；在 Mac pnpm 9.0.0 复现 `pnpm install --frozen-lockfile` 与 `pnpm build` 均 EXIT=0，CI 前端链路恢复。
 2. `deploy/install.sh`：①日志函数定义前移到参数解析之前（原脚本未知参数会在 `warn` 定义前调用而 `command not found`）；②`ensure_java17` 补 Linux `/usr/lib/jvm/java-17/21-openjdk-*` 兜底；③`detect_mvn` 支持 `$MVN` 环境变量与 `/opt/apache-maven-*`、`/usr/share/maven`；④`ensure_docker` 增加 `docker info` daemon 运行检查与无 systemd / docker 组权限提示；⑤末尾接口文档提示由 `doc.html` 改为“prod profile 已关闭 knife4j”。
 
 **特权 ECS 复现清单（路线 A）**：
