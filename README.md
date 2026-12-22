@@ -1,5 +1,9 @@
 # CMPP 内容管理与动态发布平台（全新重构版 · 交付总览）
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/changxuelee-gif/NewCmpp/actions/workflows/ci.yml/badge.svg)](https://github.com/changxuelee-gif/NewCmpp/actions/workflows/ci.yml)
+[![Gitee 镜像](https://img.shields.io/badge/Gitee-yrCode%2Fnew--cmpp-red)](https://gitee.com/yrCode/new-cmpp)
+
 > 开发者：licx（李昌雪） · 2026-12
 > 仓库：**NewCmpp** ｜ GitHub：<https://github.com/changxuelee-gif/NewCmpp> ｜ Gitee：<https://gitee.com/yrCode/new-cmpp>
 > 安全：仓库不含任何真实生产口令与迁移导出数据；旧库连接经环境变量 / CLI 参数传入，`migration/**/output/` 不入库；默认账号与 `deploy/.env.example` 中的口令仅用于本地演示，生产部署务必更换。
@@ -325,6 +329,8 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 
 ## 十二、文档索引
 
+- [`CHANGELOG.md`](CHANGELOG.md)：阶段 1–18b 变更摘要（正式 Release 前按开发阶段汇总）。
+- [`LICENSE`](LICENSE)：MIT 开源协议（Copyright © 2026 李昌雪 licx）。
 - `docs/接口说明.md`：阶段1 核心 API（统一响应、错误码、请求/响应示例，可直接复制到语雀）。
 - [`docs/screenshots/README.md`](docs/screenshots/README.md)：开发过程截图索引（179 张，含精选预览、完整编号索引与脱敏说明）。
 - `docs/阶段9b-6-节点与设计时运行时双态-忠实迁移方案.md`：节点隔离与双态迁移的忠实还原方案。

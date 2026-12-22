@@ -1,0 +1,55 @@
+# NewCmpp 持续集成：后端 Maven 构建 + 前端 pnpm 构建
+# 开发者 licx（李昌雪） · 2026
+# 说明：CI 仅做编译 / 打包验证（跳过测试执行），不依赖 MySQL/Redis 等外部服务；
+#       带库冒烟与浏览器截图在本地 / 预发环境按 docs/ 各阶段报告复跑。
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: Backend · JDK 17 · Maven
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build with Maven (skip tests)
+        run: mvn -B -ntp -DskipTests clean package
+
+  frontend:
+    name: Frontend · Node 20 · pnpm 9
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up pnpm 9
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install dependencies (frozen lockfile)
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Build frontend
+        working-directory: frontend
+        run: pnpm build
