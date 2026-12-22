@@ -23,6 +23,36 @@
 
 ---
 
+## 界面预览
+
+> 以下为本地冒烟 / 验收环境实拍（演示账号与演示节点数据，不含真实口令或密钥）；完整 **179 张**截图索引与脱敏说明见 [`docs/screenshots/README.md`](docs/screenshots/README.md)。
+
+**深蓝磨砂登录页**（admin 演示账号 + 图形验证码）
+
+![深蓝磨砂登录页](docs/screenshots/01-登录页.png)
+
+**拖拽式可视化表单设计器**
+
+![可视化表单设计器](docs/screenshots/09-可视化表单设计器.png)
+
+**bpmn-js 流程设计器**（节点属性 / 连线条件 / XML 预览）
+
+![流程设计器](docs/screenshots/17-流程设计器-节点属性.png)
+
+**根节点管理工作台**（节点卡片 + 设计时 / 运行时双入口）
+
+![根节点管理工作台](docs/screenshots/170-阶段16-根节点管理工作台全貌.png)
+
+**运行时动态菜单**（节点配置驱动 + 底部固定功能分区）
+
+![运行时动态菜单](docs/screenshots/181-阶段17-底部固定菜单跳转待办审批.png)
+
+**运行时资源中心**（文件夹树 / 面包屑 / 在线编辑）
+
+![运行时资源中心](docs/screenshots/184-阶段18a-运行时资源中心全貌.png)
+
+---
+
 ## 二、核心设计原则：忠实旧系统，不瞎搞
 
 重构全程坚持以下不可动摇的语义，现代实现只做等价替换：
@@ -200,7 +230,7 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 | 10e | 节点运行时门户迁移：旧 sysMenu/runtimeConfig 双源迁移器 + 更新日志 changelog 双态闭环 | migration/node-portal |
 | 阶段11 | 交付前总验收：干净构建、71 项全模块只读巡检、部署静态校验、本总览与验收报告 | smoke_stage11、docs/阶段11 |
 
-> 完整逐阶段冒烟记录、浏览器截图（131 张）与阶段报告见主项目目录 `冒烟截图-20261216/`，各阶段交付 zip 见主项目目录 `CMPP全新重构工程-阶段*.zip`。
+> 完整逐阶段冒烟记录与阶段报告见主项目目录 `冒烟截图-20261216/`（原始截图 190 张；含本地绝对路径的冒烟 md/py/json 未入库）；脱敏后的 **179 张开发过程截图已入库 [`docs/screenshots/`](docs/screenshots/README.md)**（剔除含真实人员姓名 / 手机 / 邮箱的用户、成员、日志页共 11 张），各阶段交付 zip 见主项目目录 `CMPP全新重构工程-阶段*.zip`。
 
 ---
 
@@ -254,7 +284,7 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 - **干净构建**：后端 `mvn clean package -DskipTests` BUILD SUCCESS（约 29s，产出 `cmpp-admin/target/cmpp-admin.jar`）；前端 `pnpm build` 通过。
 - **冒烟回归**：`冒烟截图-20261216/` 下 24 个 `smoke_*_result.json` 合计 **665/665 全部通过**；阶段11 新增 `smoke_stage11_delivery_audit.py` 对 24 个业务域 71 个只读端点巡检全绿，并含错误口令（10004）、未登录（401/10001）负例。
 - **部署静态校验**：`docker compose config -q`（默认与 `--profile solr`）、`bash -n install.sh`、`bash -n deploy/solr/init-solr.sh` 均通过。
-- **浏览器截图**：逐阶段 131 张截图存于 `冒烟截图-20261216/`，覆盖设计时与运行时关键页面。
+- **浏览器截图**：脱敏后 179 张开发过程截图存于 [`docs/screenshots/`](docs/screenshots/README.md)（原始 190 张保留在开发机 `冒烟截图-20261216/`），覆盖设计时与运行时关键页面；提交前已剔除含真实个人信息的 11 张用户 / 成员 / 日志截图。
 - **接口文档**：运行时 `/doc.html`（Knife4j/OpenAPI3）；`docs/接口说明.md` 为阶段1 核心 API 的可复制 Markdown 说明（后续阶段接口以在线 OpenAPI 与各阶段报告为准）。
 
 ---
@@ -278,6 +308,7 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 ## 十二、文档索引
 
 - `docs/接口说明.md`：阶段1 核心 API（统一响应、错误码、请求/响应示例，可直接复制到语雀）。
+- [`docs/screenshots/README.md`](docs/screenshots/README.md)：开发过程截图索引（179 张，含精选预览、完整编号索引与脱敏说明）。
 - `docs/阶段9b-6-节点与设计时运行时双态-忠实迁移方案.md`：节点隔离与双态迁移的忠实还原方案。
 - `docs/阶段10d-独立服务切换与下线手册.md`：旧独立服务六步切换/下线/回滚手册。
 - `docs/阶段11-交付验收报告.md`：阶段11 干净构建、巡检、部署校验、冒烟汇总与上线 checklist。
