@@ -9,15 +9,15 @@
 
 ## 一、项目简介
 
-旧 CMPP 是一套运行多年的企业级内容管理与动态发布平台，包含可视化表单设计器、自研工作流、脚本沙箱、多套动态发布、SolrCloud 检索、图片处理、KV 配置、素材订阅回放、节点物理环境等能力。本次重构**不做旧代码修补，而是在业务等价前提下彻底重写**，并已按阶段完成从骨架到节点双态闭环的全量交付。
+旧 CMPP 是一套运行多年的企业级内容管理与动态发布平台，包含可视化表单设计器、自研工作流、脚本沙箱、多套动态发布、SolrCloud 检索、图片处理、KV 配置、素材订阅回放、节点物理环境等能力。本次重构**不做旧代码修补，而是在业务等价前提下彻底重写**，并已按阶段完成从骨架、节点双态闭环到全量操作链审计与运行时深化（阶段 18b）的交付。
 
-**当前交付状态：阶段 1 – 10e 全部完成，阶段 11 交付前总验收通过。**
+**当前交付状态：阶段 1 – 18b 全部完成**（阶段 11 总验收 → 阶段 12 全量比对审计 → 阶段 13 权限/XList → 阶段 14 开放接口与工作流节点隔离 → 阶段 15–17 节点入口 / 根节点管理 / 运行时动态菜单 → 阶段 18 全量操作链审计与资源中心 → 阶段 18b 脚本执行日志）。阶段 10 旧独立服务真实下线（#40）与物理拓扑远程验证（#49）依赖生产 / 预发窗口，见第十一节。
 
 - 后端：Spring Boot 3.3.5 + JDK 17 + MyBatis-Plus 3.5.9 + Sa-Token 1.39.0 + Flowable 7.0.1 + FreeMarker + Rhino + MySQL 8 + Redis 7 + Flyway
 - 前端：Vue 3.5 + TypeScript 5 + Vite 5 + Element Plus 2.8 + Pinia + Vue Router 4 + Axios + bpmn-js
 - 部署：Docker Compose 一键编排（MySQL / Redis / MinIO / 后端 / Nginx，Solr 可选 profile），另提供本地开发模式与一键 `install.sh`
 - 工程：Maven 多模块模块化单体（7 个模块），包级边界清晰，可平滑拆分微服务
-- 质量：**24 个冒烟结果文件、665/665 项断言全部通过**（含阶段 11 全模块只读巡检 71/71）；后端 `mvn clean package` 与前端 `pnpm build` 均通过
+- 质量：阶段 11 基线 **24 个冒烟结果文件、665/665 项断言全部通过**（含 71/71 只读巡检）；阶段 12–18b 逐阶段带库冒烟（节点隔离 off/on 双模式）与浏览器截图均通过，详见 [`docs/`](docs/) 各阶段报告；后端 `mvn clean package` 与前端 `pnpm build` 均通过
 
 > 本仓库为**可运行、可演示、可继续迁移数据的完整工程**，不是 MVP 骨架。旧生产库的只读盘点、12 个域的迁移器、部署下线手册与逐阶段冒烟/截图/报告均在仓库与交付包中。
 
@@ -117,14 +117,15 @@ cmpp-new/
 │   ├── nodeenv/     节点物理环境、FreeMarker env、动态数据源适配层
 │   ├── portal/      运行时门户聚合（表单/消息/内容/检索/待办）
 │   └── monitor/     业务健康监控
-├── cmpp-admin/                     # 启动模块：入口、application.yml、Flyway V1–V18
-├── frontend/                       # Vue3 前端（43 个页面、18 个 API 模块）
+├── cmpp-admin/                     # 启动模块：入口、application.yml、Flyway V1–V26
+├── frontend/                       # Vue3 前端（57 个页面、22 个 API 模块）
 │   └── src/views/                  # login/dashboard/system/form/workflow/script/
 │                                   # publish/resource/search/subscription/openapi/
 │                                   # schedule/message/monitor/portal/content
-├── migration/                      # 12 个域的旧库迁移器（只读导出 + 幂等导入）
+├── migration/                      # 14 个域的旧库迁移器（只读导出 + 幂等导入）
 │   ├── form/ node-message/ node-portal/ openapi/ publish/ resource/
 │   ├── schedule/ script/ subscription/ user/ usergroup/ workflow/
+│   └── authority/ xlist/            # 阶段13 旧权限路径与 XList 配置迁移
 ├── deploy/                         # docker-compose、Dockerfile、install.sh、nginx、solr 初始化
 └── docs/                           # 接口说明、阶段方案与下线手册
 ```
@@ -201,7 +202,7 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 
 ---
 
-## 六、已交付业务能力（阶段 1 – 10e）
+## 六、已交付业务能力（阶段 1 – 18b）
 
 | 阶段 | 能力 | 关键产物 |
 |---|---|---|
@@ -229,6 +230,23 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 | 10d | Solr 物理适配（REST、默认关闭优雅降级）+ 独立服务切换/下线部署包与手册 | deploy/solr、docs/阶段10d |
 | 10e | 节点运行时门户迁移：旧 sysMenu/runtimeConfig 双源迁移器 + 更新日志 changelog 双态闭环 | migration/node-portal |
 | 阶段11 | 交付前总验收：干净构建、71 项全模块只读巡检、部署静态校验、本总览与验收报告 | smoke_stage11、docs/阶段11 |
+| 阶段12 | 老系统全量功能比对与遗漏核查：20 业务域、51 旧 Action→38 Controller、179 FTL 页面覆盖、11 独立服务决策矩阵、P0/P1/P2 遗漏分级 | docs/阶段12 |
+| 阶段13a | 旧 authority 权限模型方法级研读 + `migration/authority` 只读导出/幂等导入 + 用户组权限规则 | docs/阶段13a、migration/authority |
+| 阶段13b | 旧 XList 列表视图配置驱动迁移：`form_list_config` 版本快照、三数据源取数、运行时渲染 + `migration/xlist` | docs/阶段13b、migration/xlist |
+| 阶段14a | 开放接口 HMAC 签名鉴权、应用凭证（AppKey/Secret）与字段适配器 | docs/阶段14a |
+| 阶段14b | DataProvider 兼容入口与 Proxy 安全重建（服务端代理白名单/超时） | docs/阶段14b |
+| 阶段14c | 工作流实例级运维（三态/挂起/终止/审计时间线）与运行时节点补全 | docs/阶段14c |
+| 阶段14d | 工作流插件运行时与 switch 条件迁移、插件执行时间线联动 | docs/阶段14d |
+| 阶段14e | 工作流节点级数据隔离 + 实例详情插件执行时间线联动 | docs/阶段14e |
+| 阶段14f | 工作流设计时节点隔离 + 运维端点资源级校验（off 19/on 24 双模式冒烟） | docs/阶段14f |
+| 阶段14g | 节点切换器后端会话联动与前端对接（切换即刷新节点上下文） | docs/阶段14g |
+| 阶段14h | 流程实例分页节点过滤 SQL 下推 + 运行时门户补测 | docs/阶段14h |
+| 阶段14i | 增强待办节点隔离与任务操作纵深校验（办理人/候选组/越权） | docs/阶段14i |
+| 阶段15 | 节点入口与运行时菜单对齐老系统：节点配置驱动运行时菜单 | docs/阶段15 |
+| 阶段16 | 根节点管理页功能对齐老系统：节点卡片、设计时/运行时双入口、使用人数 | docs/阶段16 |
+| 阶段17 | 运行时菜单动态驱动 + 固定功能分区（底部系统功能，不随节点菜单变化） | docs/阶段17 |
+| 阶段18 | 老系统全量操作链深度比对与主动补齐 + 运行时资源中心（文件夹树/面包屑/在线编辑） | docs/阶段18 |
+| 阶段18b | 运行时脚本执行日志前台（列表/详情/执行结果与异常留痕） | docs/阶段18b |
 
 > 完整逐阶段冒烟记录与阶段报告见主项目目录 `冒烟截图-20261216/`（原始截图 190 张；含本地绝对路径的冒烟 md/py/json 未入库）；脱敏后的 **179 张开发过程截图已入库 [`docs/screenshots/`](docs/screenshots/README.md)**（剔除含真实人员姓名 / 手机 / 邮箱的用户、成员、日志页共 11 张），各阶段交付 zip 见主项目目录 `CMPP全新重构工程-阶段*.zip`。
 
@@ -261,7 +279,7 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 
 旧生产库为 MySQL 5.7（`fmdb`，541 表 / 约 54.8GB，其中 38 张 `cmpp_*` 系统表、503 张 `frm_*` 动态表）。迁移遵循：**只读盘点 → 导出（export）→ 幂等导入（import，默认 dry-run，`--commit` 落库）→ 行数/抽样/校验和比对 → 双跑灰度 → 旧库只读快照可回切**。
 
-`migration/` 下 12 个域：`form`、`user`、`usergroup`、`workflow`、`script`、`publish`、`resource`、`schedule`、`subscription`、`openapi`、`node-message`、`node-portal`。每个域含 `export_*.py`（旧库只读导出）、`import_*.py`（登录新系统后幂等 upsert）与 `README.md`。
+`migration/` 下 14 个域：`form`、`user`、`usergroup`、`workflow`、`script`、`publish`、`resource`、`schedule`、`subscription`、`openapi`、`node-message`、`node-portal`、`authority`、`xlist`。每个域含 `export_*.py`（旧库只读导出）、`import_*.py`（登录新系统后幂等 upsert）与 `README.md`。
 
 - 旧生产库连接为**只读账号**，仅允许 SELECT/SHOW/information_schema/`mysqldump --no-data`，禁止写与 DDL。
 - 密码策略：旧 `cmpp_user.password` 旧哈希**兼容校验通过后立即升级 BCrypt**，不强制重置；旧用户默认无功能角色与 `sys_user_node` 授权，需在迁移后按节点补授权（见已知边界）。
@@ -312,6 +330,23 @@ pnpm dev        # http://localhost:5173 ，/api 与 /upload 已代理到 8080
 - `docs/阶段9b-6-节点与设计时运行时双态-忠实迁移方案.md`：节点隔离与双态迁移的忠实还原方案。
 - `docs/阶段10d-独立服务切换与下线手册.md`：旧独立服务六步切换/下线/回滚手册。
 - `docs/阶段11-交付验收报告.md`：阶段11 干净构建、巡检、部署校验、冒烟汇总与上线 checklist。
+- [`docs/阶段12-老系统全量功能比对与遗漏核查报告.md`](docs/阶段12-老系统全量功能比对与遗漏核查报告.md)：20 业务域 / 51 Action→38 Controller / 179 FTL 覆盖 / 11 独立服务决策与 P0–P2 遗漏分级。
+- [`docs/阶段13a-旧权限路径迁移与组权限规则.md`](docs/阶段13a-旧权限路径迁移与组权限规则.md)：旧 authority 方法级迁移、用户组权限规则。
+- [`docs/阶段13b-XList配置驱动与运行时渲染.md`](docs/阶段13b-XList配置驱动与运行时渲染.md)：XList 列表视图配置模型、版本快照与运行时渲染。
+- [`docs/阶段14a-开放接口签名鉴权与字段适配器.md`](docs/阶段14a-开放接口签名鉴权与字段适配器.md)：HMAC 签名、AppKey/Secret、字段适配器。
+- [`docs/阶段14b-DataProvider兼容与Proxy安全重建.md`](docs/阶段14b-DataProvider兼容与Proxy安全重建.md)：DataProvider 兼容入口与服务端代理安全。
+- [`docs/阶段14c-工作流实例级运维.md`](docs/阶段14c-工作流实例级运维.md)：实例三态运维与审计时间线。
+- [`docs/阶段14d-工作流插件运行时与switch条件迁移.md`](docs/阶段14d-工作流插件运行时与switch条件迁移.md)：插件运行时与 switch 条件。
+- [`docs/阶段14e-工作流节点级数据隔离与插件时间线联动.md`](docs/阶段14e-工作流节点级数据隔离与插件时间线联动.md)：节点级隔离与插件时间线。
+- [`docs/阶段14f-工作流设计时节点隔离与运维资源校验.md`](docs/阶段14f-工作流设计时节点隔离与运维资源校验.md)：设计时隔离与资源级 IDOR 兜底。
+- [`docs/阶段14g-节点切换器会话联动与前后端一致性.md`](docs/阶段14g-节点切换器会话联动与前后端一致性.md)：切换器会话联动。
+- [`docs/阶段14h-流程实例分页SQL下推与运行时门户补测.md`](docs/阶段14h-流程实例分页SQL下推与运行时门户补测.md)：节点过滤 SQL 下推。
+- [`docs/阶段14i-增强待办节点隔离与任务操作纵深校验.md`](docs/阶段14i-增强待办节点隔离与任务操作纵深校验.md)：增强待办与任务纵深校验。
+- [`docs/阶段15-节点入口对齐与运行时菜单配置驱动.md`](docs/阶段15-节点入口对齐与运行时菜单配置驱动.md)：节点入口与配置驱动菜单。
+- [`docs/阶段16-根节点管理页功能对齐老系统.md`](docs/阶段16-根节点管理页功能对齐老系统.md)：根节点管理工作台对齐。
+- [`docs/阶段17-运行时菜单动态驱动与固定功能归位.md`](docs/阶段17-运行时菜单动态驱动与固定功能归位.md)：动态菜单与底部固定分区。
+- [`docs/阶段18-老系统全量操作链主动审计与补齐路线.md`](docs/阶段18-老系统全量操作链主动审计与补齐路线.md)：全量操作链审计与补齐路线。
+- [`docs/阶段18b-运行时脚本执行日志前台.md`](docs/阶段18b-运行时脚本执行日志前台.md)：脚本执行日志前台。
 - 主项目目录 `冒烟截图-20261216/冒烟记录-阶段*.md`：逐阶段冒烟记录与浏览器截图。
 - 主项目目录 `CMPP系统详细说明书.md`、`CMPP全新重构总体方案.md`、`CMPP真实库盘点与字段级迁移映射报告.md`：旧系统还原、总体方案与库盘点。
 
