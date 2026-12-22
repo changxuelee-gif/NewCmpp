@@ -11,7 +11,7 @@
 |---|---|---|---|
 | P0-A | Sa-Token Redis 持久会话 | ✅ 本地完成并验证 | 引入 `sa-token-redis-jackson`；重启后端旧 token 仍 code=0，会话落 `Authorization:login:token:*`，TTL 24h |
 | P0-B | 生产安全加固 | ✅ 配置完成 | `application-prod.yml`、CORS 白名单、`.env.example`、compose 健康检查/日志轮转/资源上限、Nginx 安全头/文档内网限制、HTTPS 示例、备份脚本 |
-| P0-C | 云主机 Linux Docker 部署演练 | ⏳ 待执行 | 见第 3 节；需一台 Linux 云主机（建议 4C8G/40G+） |
+| P0-C | 云主机 Linux Docker 部署演练 | 🟡 构建/静态已验证，容器起栈待特权 ECS | 2026-12-22 MCP 受限容器实测：后端/前端 Linux 构建✅、compose 校验✅、镜像拉取✅；`docker run` 受非特权限制❌（见 9.1）；完整起栈需特权 ECS（建议 4C8G/40G+） |
 | P0-D | SMOKE 残留清理 | 🟡 脚本就绪/待确认 | `deploy/scripts/clean-smoke-residue.sql` 默认只 SELECT；实际行数与删除需确认（见第 4 节） |
 | P0-E | #40/#49 生产窗口 Runbook | ✅ 本文档 | 见第 5、6 节；**阻塞在生产/预发窗口与访问凭证** |
 | P0-F | 真实旧数据迁移 + 授权清洗 | ⏳ 待窗口 | 旧库只读连接、`sys_user_node`/角色授权、`node_id` 口径清洗（见第 7 节） |
@@ -211,10 +211,57 @@ UNION ALL SELECT 'sys_user_node', COUNT(*) FROM sys_user_node un JOIN sys_node n
 |---|---|---|---|---|---|
 | 2026-12-22 | P0-A Redis 会话本地验证 | Mac 本地 Docker | ✅ 重启不丢登录态 | 无 | licx |
 | 2026-12-22 | P0-B 配置/脚本静态校验 | Mac 本地 | ✅ `bash -n`、`docker compose config -q` 通过 | 无 | licx |
-| 待填 | P0-C 云主机部署 |  |  |  |  |
+| 2026-12-22 | P0-C 云主机 Linux 演练（MCP 受限容器 vm） | Ubuntu22.04 4C7.9G/9.7G | 🟡 后端/前端 Linux 构建✅、compose 校验✅、镜像拉取✅；容器运行时受非特权限制❌（详见 9.1） | 修复 `frontend/pnpm-workspace.yaml` 与 `deploy/install.sh` 5 处；完整起栈待特权 ECS | licx |
 | 待填 | P0-D SMOKE 清理 |  |  |  |  |
 | 待填 | #40 灰度/下线 |  |  |  |  |
 | 待填 | #49 远程拓扑验证 |  |  |  |  |
+
+### 9.1 P0-C 云主机 Linux 部署演练实测（2026-12-22，MCP 云主机 vm）
+
+**环境**：Ubuntu 22.04.5 x86_64，4C / 7.9G 内存 / 9.7G 磁盘（overlay），PID1=`dumb-init`（**无 systemd**），sudo 免密；Node v22.24.0、pnpm 11.7.0、git 2.34.1；初始无 Docker/JDK17/Maven。
+
+**已验证通过（干净 Linux 构建与编排链路）**：
+
+1. 工具链：apt 安装 `docker.io 29.1.3` + `docker-compose-v2 2.40.3` + `openjdk-17-jdk-headless 17.0.21`；Maven 3.9.9 解压至 `/opt/apache-maven-3.9.9`（阿里云 mirror，`mvn -v` 自动使用 JDK17）。
+2. 后端：`mvn -B -DskipTests clean package` **BUILD SUCCESS**（1m46s），产物 `cmpp-admin/target/cmpp-admin.jar` 71M。
+3. 前端：修复 `frontend/pnpm-workspace.yaml` 后 `pnpm install` EXIT=0、`pnpm run build` EXIT=0（16.9s，`dist/` 3.5M）。
+4. 编排：`docker compose -f deploy/docker-compose.yml --env-file deploy/.env.example config -q` 通过（YAML/变量插值/compose v2 语法）。
+5. 镜像仓库：`docker pull hello-world` 成功（docker hub 出站可达，本机无需 registry mirror）。
+
+**容器运行时阻塞（非特权容器，三重限制实测）**：
+
+- dockerd 默认 bridge 启动失败：`iptables ... can't initialize iptables table 'nat': Permission denied`（缺 `CAP_NET_ADMIN`）。
+- `--bridge=none --iptables=false` 可启动 daemon（Server 29.1.3，overlayfs），但 `docker run` 失败：overlayfs `mount ... invalid argument`（缺 `CAP_SYS_ADMIN`，overlay 快照层不可用）。
+- 切 `--storage-driver=vfs` 后仍失败：`failed to create default sandbox ... failed to set into network namespace ... operation not permitted`（netns/netlink 被禁；`--network host` 同样触发 libnetwork sandbox 创建）。
+- 本机无 `/dev/net/tun`、无 `kernel.unprivileged_userns_clone`，rootless 路线亦不具备。
+
+**结论**：该 MCP 云主机是严格受限的非特权容器，**dockerd 可启动、镜像可拉取，但无法运行任何容器**，故 compose 五服务起栈 / 健康检查 / 登录冒烟 / 备份试跑无法在本机完成。P0-C 的“代码在干净 Linux 可构建、编排文件合法、镜像仓库可达”已验证；**完整容器部署需一台特权 Linux 主机（真实 ECS/裸金属，root 或完整 capability，建议 4C8G/40G+，开放 80/443/8080）**，按第 3.2 节路线 A 或 3.3 节路线 B 执行并回填 9.2。
+
+**演练中修复的交付物缺陷（已随本次提交）**：
+
+1. `frontend/pnpm-workspace.yaml`：原为 pnpm 交互生成的**字符串占位** `allowBuilds: {pkg: set this to true or false}`，pnpm 11.7 判定未批准 → `ERR_PNPM_IGNORED_BUILDS`、`pnpm install` 退出码 1，并拦截 `pnpm build` 前的依赖状态校验；改为 `allowBuilds: {pkg: true}` 布尔映射（格式经 `pnpm approve-builds --all` 实测写入）。
+2. `deploy/install.sh`：①日志函数定义前移到参数解析之前（原脚本未知参数会在 `warn` 定义前调用而 `command not found`）；②`ensure_java17` 补 Linux `/usr/lib/jvm/java-17/21-openjdk-*` 兜底；③`detect_mvn` 支持 `$MVN` 环境变量与 `/opt/apache-maven-*`、`/usr/share/maven`；④`ensure_docker` 增加 `docker info` daemon 运行检查与无 systemd / docker 组权限提示；⑤末尾接口文档提示由 `doc.html` 改为“prod profile 已关闭 knife4j”。
+
+**特权 ECS 复现清单（路线 A）**：
+
+```bash
+# 1) 安装 Docker Engine + compose v2(官方源或阿里云镜像), 启动并确认 `docker info` 正常
+# 2) 安装 JDK17、Maven3.9+、Node20+、pnpm(或改用路线 B 上传预构建 jar/dist)
+git clone https://gitee.com/yrCode/new-cmpp.git && cd new-cmpp
+bash deploy/install.sh            # 构建 + compose up; 若 daemon 未起先按脚本提示启动
+docker compose -f deploy/docker-compose.yml ps
+curl -s http://127.0.0.1:8080/actuator/health     # 期望 {"status":"UP"}
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1/   # 期望 200
+# 3) admin/Admin@123 登录冒烟; bash deploy/scripts/backup-mysql.sh 验证 deploy/backups/*.sql.gz
+```
+
+> 注意：`install.sh` 末尾健康检查访问宿主 8080；若宿主 8080 被平台代理占用（本次 MCP vm 的 caddy 占用 `*:8080`、`127.0.0.2:80/443`），需在 compose 调整端口映射，或在干净 ECS 执行。
+
+### 9.2 特权 ECS / 预发环境 compose 起栈记录（待执行）
+
+| 日期 | 环境 | 镜像拉取 | 五服务 healthy | 健康检查 | 登录冒烟 | 备份脚本 | 问题/修复 | 执行人 |
+|---|---|---|---|---|---|---|---|---|
+| 待填 |  |  |  |  |  |  |  |  |
 
 ---
 

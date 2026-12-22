@@ -8,6 +8,13 @@
 # =====================================================================
 set -euo pipefail
 
+# 日志函数必须在参数解析之前定义(licx 2026-12-22 P0-C: 原脚本参数解析先于函数定义,
+# 传入未知参数时 warn 尚未定义会触发 command not found 并在 set -e 下退出)
+GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
+info() { echo -e "${GREEN}[CMPP]${NC} $*"; }
+warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
+err()  { echo -e "${RED}[ERROR]${NC} $*" >&2; }
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
@@ -22,23 +29,22 @@ done
 SOLR_PROFILE=""
 if [ "$WITH_SOLR" -eq 1 ]; then SOLR_PROFILE="--profile solr"; fi
 
-GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
-info() { echo -e "${GREEN}[CMPP]${NC} $*"; }
-warn() { echo -e "${YELLOW}[WARN]${NC} $*"; }
-err()  { echo -e "${RED}[ERROR]${NC} $*" >&2; }
-
 # ---------- 1. 检查 JDK17+ ----------
 ensure_java17() {
   if java -version 2>&1 | grep -Eq '"(17|21)(\.[0-9]+)?'; then
     info "JDK: $(java -version 2>&1 | head -1)"
     return 0
   fi
-  # 本机常见安装路径兜底(macOS Homebrew / 标准 JVM 目录)
+  # 本机常见安装路径兜底(macOS Homebrew / Linux apt 标准 JVM 目录; licx 2026-12-22 P0-C 补 Linux)
   for d in \
     /usr/local/Cellar/openjdk@17/*/libexec/openjdk.jdk/Contents/Home \
     /opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home \
     /Library/Java/JavaVirtualMachines/*17*/Contents/Home \
-    /Library/Java/JavaVirtualMachines/*21*/Contents/Home; do
+    /Library/Java/JavaVirtualMachines/*21*/Contents/Home \
+    /usr/lib/jvm/java-17-openjdk-* \
+    /usr/lib/jvm/java-21-openjdk-* \
+    /usr/lib/jvm/java-17-openjdk-amd64 \
+    /usr/lib/jvm/java-21-openjdk-amd64; do
     if [ -x "$d/bin/java" ]; then
       export JAVA_HOME="$d"
       export PATH="$JAVA_HOME/bin:$PATH"
@@ -51,13 +57,22 @@ ensure_java17() {
 }
 
 # ---------- 2. 探测可用 Maven(本机损坏的 3.8.1 自动跳过) ----------
+# licx 2026-12-22 P0-C: 优先 $MVN 环境变量; 补 /opt/apache-maven-* 与 apt 安装的 /usr/share/maven
 detect_mvn() {
+  if [ -n "${MVN:-}" ] && [ -x "$MVN" ] && "$MVN" -v >/dev/null 2>&1; then
+    echo "$MVN"; return 0
+  fi
   if command -v mvn >/dev/null 2>&1 && mvn -v >/dev/null 2>&1; then
     echo "mvn"; return 0
   fi
   for m in \
     "$HOME/.m2/wrapper/dists/apache-maven-3.9.6-bin"/*/apache-maven-3.9.6/bin/mvn \
     "$HOME/.m2/wrapper/dists/apache-maven-3.8.3-bin"/*/apache-maven-3.8.3/bin/mvn \
+    /opt/apache-maven-3.9.9/bin/mvn \
+    /opt/apache-maven-3.9.6/bin/mvn \
+    /opt/apache-maven-*/bin/mvn \
+    /opt/maven/bin/mvn \
+    /usr/share/maven/bin/mvn \
     /opt/homebrew/bin/mvn /usr/local/bin/mvn; do
     if [ -x "$m" ] && "$m" -v >/dev/null 2>&1; then
       echo "$m"; return 0
@@ -81,12 +96,21 @@ ensure_frontend_toolchain() {
 # ---------- 4. 检查 Docker ----------
 ensure_docker() {
   if ! command -v docker >/dev/null 2>&1; then
-    err "未找到 Docker，请安装 Docker Desktop 并启动。"; exit 1
+    err "未找到 Docker，请安装 Docker Engine / Docker Desktop 并启动。"; exit 1
   fi
   if ! docker compose version >/dev/null 2>&1; then
-    err "当前 Docker 不支持 compose v2，请升级 Docker Desktop。"; exit 1
+    err "当前 Docker 不支持 compose v2，请安装 docker-compose-plugin(或升级 Docker Desktop)。"; exit 1
   fi
-  info "Docker: $(docker --version)"
+  # licx 2026-12-22 P0-C: CLI 存在不代表 daemon 已运行; 容器化云主机(如 dumb-init)无 systemd,
+  # 安装 docker.io 后需手动启动 dockerd, 否则后续 `docker compose up` 才报连接失败, 提前拦截。
+  if ! docker info >/dev/null 2>&1; then
+    err "Docker CLI 已安装但守护进程未运行或当前用户无权限。"
+    err "  Linux(systemd): sudo systemctl enable --now docker && sudo usermod -aG docker \$USER 后重新登录"
+    err "  Linux(无 systemd/容器): sudo nohup dockerd >/tmp/dockerd.log 2>&1 &  (容器需具备特权)"
+    err "  若提示 permission denied on /var/run/docker.sock, 请用 sudo 运行本脚本或将用户加入 docker 组。"
+    exit 1
+  fi
+  info "Docker: $(docker --version | head -1); compose: $(docker compose version --short 2>/dev/null)"
 }
 
 echo "============================================================"
@@ -160,7 +184,8 @@ else
 fi
 echo "  前端首页      : http://localhost"
 echo "  后端 API      : http://localhost:8080"
-echo "  接口文档      : http://localhost:8080/doc.html"
+# P0-B: compose 默认 SPRING_PROFILES_ACTIVE=prod, knife4j/doc.html 与 swagger 已在生产关闭
+echo "  接口文档      : 生产 profile 已关闭 doc.html/swagger(仅 dev 环境开放)"
 echo "  默认登录账号  : admin / Admin@123"
 echo "  MinIO 控制台  : http://localhost:9001  (cmppminio / CmppMinio@2026)"
 if [ "$WITH_SOLR" -eq 1 ]; then

@@ -1,0 +1,10 @@
+# pnpm 11 依赖构建脚本批准清单 (licx 2026-12-22 P0-C 云主机 Linux 部署演练修复)
+# 背景: 旧文件为 pnpm 交互式生成的占位模板, 值是字符串 "set this to true or false" 而非布尔,
+#       pnpm 11.7 下判定未批准 -> ERR_PNPM_IGNORED_BUILDS -> `pnpm install` 退出码 1,
+#       并导致 `pnpm build` 前的依赖状态校验自动重装失败。
+# 正确格式(经 pnpm 11.7.0 `pnpm approve-builds --all` 实测写入): allowBuilds 包名 -> 布尔。
+# 仅批准以下已知构建工具执行 install/postinstall 脚本, 其余依赖默认不执行。
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  vue-demi: true
