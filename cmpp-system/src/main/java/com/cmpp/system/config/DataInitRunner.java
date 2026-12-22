@@ -132,7 +132,9 @@ public class DataInitRunner implements ApplicationRunner {
             new SeedMenu("script:def:rollback", "script:def:list", "版本回滚", "F", null, null, "script:def:rollback", null, 4),
             new SeedMenu("script:exec:run", "script:def:list", "调试运行", "F", null, null, "script:exec:run", null, 5),
             new SeedMenu("script:debug:list", "PATH:/script", "脚本调试", "C", "/script/debug", "script/debug", "script:exec:run", "VideoPlay", 2),
-            new SeedMenu("script:plugin:list", "PATH:/script", "插件中心", "C", "/script/plugin", "script/plugin", "script:plugin:list", "Grid", 3),
+            // 阶段18c-1: 脚本线程管理(对齐老 develop/script/scriptThreadMgr 列表/中断; 复用调试运行权限点)
+            new SeedMenu("script:thread:list", "PATH:/script", "脚本线程", "C", "/script/thread", "script/thread", "script:exec:run", "Monitor", 3),
+            new SeedMenu("script:plugin:list", "PATH:/script", "插件中心", "C", "/script/plugin", "script/plugin", "script:plugin:list", "Grid", 4),
             new SeedMenu("script:plugin:import", "script:plugin:list", "旧插件导入", "F", null, null, "script:plugin:import", null, 1),
 
             // ===== 阶段9b-3 开放接口(旧 cmpp_interface 1010 条; 元数据/脚本模板/调用审计/运行时) =====

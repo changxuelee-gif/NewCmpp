@@ -26,6 +26,23 @@ export const scriptExecDebug = (data: Record<string, unknown>) =>
 export const scriptExecLogs = (params: Record<string, unknown>) =>
   request.get('/script/exec/logs/page', { params })
 
+// ---------- 脚本线程管理(阶段18c-1, 对齐老 scriptThreadMgr) ----------
+// 异步提交脚本执行, 返回线程状态(含 key), 可轮询/中断
+export const scriptThreadSubmit = (data: Record<string, unknown>) =>
+  request.post('/script/threads/submit', data)
+// 线程列表(nodeId 可选; includeFinished=true 含结束保留期线程)
+export const scriptThreadList = (params: Record<string, unknown>) =>
+  request.get('/script/threads/list', { params })
+// 线程详情(源码/输出/结果/错误/execLogId)
+export const scriptThreadDetail = (key: string) =>
+  request.get(`/script/threads/${encodeURIComponent(key)}`)
+// 中断线程(支持逗号分隔批量 key)
+export const scriptThreadInterrupt = (keys: string) =>
+  request.post('/script/threads/interrupt', null, { params: { keys } })
+// 当前运行中线程数(轮询角标)
+export const scriptThreadRunningCount = () =>
+  request.get('/script/threads/running-count')
+
 // ---------- 插件中心 ----------
 export const scriptPluginBuiltin = () => request.get('/script/plugin/builtin')
 export const scriptPluginLegacyPage = (params: Record<string, unknown>) =>

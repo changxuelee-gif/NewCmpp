@@ -65,8 +65,16 @@ public class SandboxContextFactory extends ContextFactory {
     private final long maxInstructions;
     private final AtomicLong instructionCount = new AtomicLong(0);
 
+    /** 阶段18c-1: 协作式中断检查回调(指令观察点每 N 条指令调用一次); 为空表示不检查 */
+    private final Runnable interruptChecker;
+
     public SandboxContextFactory(long maxInstructions) {
+        this(maxInstructions, null);
+    }
+
+    public SandboxContextFactory(long maxInstructions, Runnable interruptChecker) {
         this.maxInstructions = maxInstructions <= 0 ? 2_000_000L : maxInstructions;
+        this.interruptChecker = interruptChecker;
     }
 
     @Override
@@ -87,6 +95,10 @@ public class SandboxContextFactory extends ContextFactory {
         if (total > maxInstructions) {
             throw new ScriptSandboxException("TIMEOUT",
                     "脚本执行超过指令上限(" + maxInstructions + "), 已被沙箱终止(可能存在死循环)");
+        }
+        // 阶段18c-1: 协作式中断检查(用户在脚本线程管理页点"停止"); 回调内抛 ScriptThreadInterruptedException
+        if (interruptChecker != null) {
+            interruptChecker.run();
         }
     }
 

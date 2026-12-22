@@ -58,6 +58,8 @@ const routes: RouteRecordRaw[] = [
       { path: 'script/index', name: 'ScriptIndex', component: () => import('@/views/script/index.vue'), meta: { title: '脚本管理', icon: 'Document', perms: 'script:def:list' } },
       { path: 'script/editor/:id?', name: 'ScriptEditor', component: () => import('@/views/script/editor.vue'), meta: { title: '脚本编辑器', hidden: true } },
       { path: 'script/debug', name: 'ScriptDebug', component: () => import('@/views/script/debug.vue'), meta: { title: '脚本调试', icon: 'VideoPlay', perms: 'script:exec:run' } },
+      // 阶段18c-1: 脚本线程管理(对齐老 develop/script/scriptThreadMgr 列表/停止/详情; 复用调试运行权限)
+      { path: 'script/thread', name: 'ScriptThread', component: () => import('@/views/script/thread.vue'), meta: { title: '脚本线程', icon: 'Monitor', perms: 'script:exec:run' } },
       { path: 'script/plugin', name: 'ScriptPlugin', component: () => import('@/views/script/plugin.vue'), meta: { title: '插件中心', icon: 'Grid', perms: 'script:plugin:list' } },
       // 阶段8: 动态发布(模板管理/页面管理/发布监控)
       { path: 'publish/template', name: 'PublishTemplate', component: () => import('@/views/publish/template.vue'), meta: { title: '模板管理', icon: 'Document', perms: 'publish:page:list' } },

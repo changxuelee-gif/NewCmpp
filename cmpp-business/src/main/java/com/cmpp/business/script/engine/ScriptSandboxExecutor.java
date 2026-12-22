@@ -1,6 +1,9 @@
 package com.cmpp.business.script.engine;
 
 import com.cmpp.business.script.engine.plugin.LogPlugin;
+import com.cmpp.business.script.engine.thread.ScriptThreadContext;
+import com.cmpp.business.script.engine.thread.ScriptThreadInterruptedException;
+import com.cmpp.business.script.engine.thread.ScriptThreadRegistry;
 import org.mozilla.javascript.Context;
 import org.mozilla.javascript.Scriptable;
 import org.mozilla.javascript.ScriptableObject;
@@ -35,13 +38,15 @@ public class ScriptSandboxExecutor {
     private static final long DEFAULT_MAX_INSTRUCTIONS = 3_000_000L;
 
     private final ScriptPluginRegistry registry;
+    private final ScriptThreadRegistry threadRegistry;
 
-    public ScriptSandboxExecutor(ScriptPluginRegistry registry) {
+    public ScriptSandboxExecutor(ScriptPluginRegistry registry, ScriptThreadRegistry threadRegistry) {
         this.registry = registry;
+        this.threadRegistry = threadRegistry;
     }
 
     /**
-     * 执行脚本。
+     * 执行脚本(无线程 key, 同步调试/历史调用兼容)。
      *
      * @param code       JS 源码
      * @param params     注入全局变量 params 的入参(可为 null)
@@ -49,11 +54,34 @@ public class ScriptSandboxExecutor {
      * @return 执行结果(返回值文本 + 控制台文本 + 耗时)
      */
     public ExecResult execute(String code, Map<String, Object> params, long timeoutMs) {
+        return execute(code, params, timeoutMs, null);
+    }
+
+    /**
+     * 执行脚本(阶段18c-1: 带线程运行 key, 支持协作式中断)。
+     * <p>当 {@code threadKey} 非空时: ① 指令观察点每 10000 条指令检查注册表中断标志,
+     * 命中即抛 {@link ScriptThreadInterruptedException}; ② 把当前 Rhino Context 注册到线程状态,
+     * 供中断接口在脚本阻塞于插件 Java 调用时 {@code Context.interrupt()} 唤醒;
+     * ③ 执行线程绑定 {@link ScriptThreadContext} 供插件读取当前 key。</p>
+     *
+     * @param code       JS 源码
+     * @param params     注入全局变量 params 的入参(可为 null)
+     * @param timeoutMs  期望超时毫秒(用于指令上限换算与日志; 实际以指令计数为准)
+     * @param threadKey  脚本线程注册表 key(异步线程管理传入; 同步调试传 null)
+     * @return 执行结果(返回值文本 + 控制台文本 + 耗时)
+     */
+    public ExecResult execute(String code, Map<String, Object> params, long timeoutMs, String threadKey) {
         long start = System.currentTimeMillis();
         ScriptConsole console = new ScriptConsole();
         // 指令上限按超时粗略换算: 每毫秒约 2000 条指令, 并设上下限保护
         long maxInstructions = Math.max(500_000L, Math.min(20_000_000L, timeoutMs * 2000L));
-        SandboxContextFactory factory = new SandboxContextFactory(maxInstructions);
+        final String key = threadKey;
+        // 观察点额外检查协作式中断标志(阶段18c-1): 命中即抛中断异常, 由下方 catch 归类为 KILLED
+        SandboxContextFactory factory = new SandboxContextFactory(maxInstructions, () -> {
+            if (key != null && threadRegistry.isInterrupted(key)) {
+                throw new ScriptThreadInterruptedException("脚本线程被手动中断(key=" + key + ")");
+            }
+        });
         Context cx = factory.enterContext();
         // 启用指令计数观察: 每 10000 条指令回调 factory.observeInstructionCount, 死循环/超量脚本被终止
         cx.setInstructionObserverThreshold(10_000);
@@ -62,6 +90,11 @@ public class ScriptSandboxExecutor {
         cx.setLanguageVersion(Context.VERSION_ES6);
         cx.setGeneratingDebug(false);
         cx.setGeneratingSource(false);
+
+        // 阶段18c-1: 绑定 ThreadLocal key(供插件/执行链读取当前脚本运行标识)
+        if (key != null) {
+            ScriptThreadContext.setKey(key);
+        }
 
         // 绑定 log 插件到本次控制台
         LogPlugin logPlugin = (LogPlugin) registry.get("log");
@@ -107,27 +140,44 @@ public class ScriptSandboxExecutor {
             Object result = cx.evaluateString(scope, code, "cmpp-script", 1, null);
             resultText = result == null || Context.getUndefinedValue().equals(result)
                     ? "" : Context.toString(result);
+        } catch (ScriptThreadInterruptedException e) {
+            // 阶段18c-1: 用户手动中断(协作式), 状态标记 KILLED, 区别于超时/脚本失败
+            status = "KILLED";
+            errorMessage = e.getMessage();
+            resultText = "";
+            log.warn("[阶段18c] 脚本线程被中断: {}", e.getMessage());
         } catch (ScriptSandboxException e) {
             status = "TIMEOUT".equals(e.getKind()) ? "TIMEOUT" : "FAIL";
             errorMessage = e.getMessage();
             resultText = "";
             log.warn("[阶段7] 脚本沙箱拦截: {}", e.getMessage());
         } catch (Exception e) {
-            // Rhino 可能把指令计数异常包装为 WrappedException, 解包识别超时/安全拦截
-            ScriptSandboxException sse = unwrapSandbox(e);
-            if (sse != null) {
-                status = "TIMEOUT".equals(sse.getKind()) ? "TIMEOUT" : "FAIL";
-                errorMessage = sse.getMessage();
-                log.warn("[阶段7] 脚本沙箱拦截(包装): {}", sse.getMessage());
+            // Rhino 可能把指令计数异常/中断异常包装为 WrappedException, 解包识别
+            ScriptThreadInterruptedException tie = unwrap(e, ScriptThreadInterruptedException.class);
+            if (tie != null) {
+                status = "KILLED";
+                errorMessage = tie.getMessage();
+                resultText = "";
+                log.warn("[阶段18c] 脚本线程被中断(包装): {}", tie.getMessage());
             } else {
-                status = "FAIL";
-                errorMessage = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-                log.warn("[阶段7] 脚本执行异常: {}", errorMessage);
+                ScriptSandboxException sse = unwrapSandbox(e);
+                if (sse != null) {
+                    status = "TIMEOUT".equals(sse.getKind()) ? "TIMEOUT" : "FAIL";
+                    errorMessage = sse.getMessage();
+                    log.warn("[阶段7] 脚本沙箱拦截(包装): {}", sse.getMessage());
+                } else {
+                    status = "FAIL";
+                    errorMessage = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    log.warn("[阶段7] 脚本执行异常: {}", errorMessage);
+                }
+                resultText = "";
             }
-            resultText = "";
         } finally {
             if (logPlugin != null) {
                 logPlugin.unbind();
+            }
+            if (key != null) {
+                ScriptThreadContext.clear();
             }
             Context.exit();
         }
@@ -164,11 +214,16 @@ public class ScriptSandboxExecutor {
 
     /** 沿异常因果链查找 ScriptSandboxException(Rhino 可能包装) */
     private ScriptSandboxException unwrapSandbox(Throwable t) {
+        return unwrap(t, ScriptSandboxException.class);
+    }
+
+    /** 沿异常因果链查找指定类型异常(Rhino 可能把脚本侧异常包装为 WrappedException) */
+    private <T extends Throwable> T unwrap(Throwable t, Class<T> type) {
         Throwable cur = t;
         int depth = 0;
         while (cur != null && depth < 8) {
-            if (cur instanceof ScriptSandboxException sse) {
-                return sse;
+            if (type.isInstance(cur)) {
+                return type.cast(cur);
             }
             cur = cur.getCause();
             depth++;
