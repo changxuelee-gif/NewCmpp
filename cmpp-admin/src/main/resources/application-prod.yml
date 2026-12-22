@@ -1,0 +1,68 @@
+# =====================================================================
+# CMPP 生产环境配置 (P0-B 安全加固, licx 2026-12-22)
+# 激活方式: SPRING_PROFILES_ACTIVE=prod (deploy/docker-compose.yml 已默认设置)
+# 原则: 敏感值全部走环境变量; 本文件只放"生产默认收紧"的非密配置。
+# 注意: 数据库/Redis 连接与口令仍由 application.yml 的 ${CMPP_DB_*}/${CMPP_REDIS_*} 注入。
+# =====================================================================
+
+server:
+  # Nginx 反向代理 + HTTPS 终止后, 正确识别 X-Forwarded-Proto/Host, 生成正确的重定向与回调地址
+  forward-headers-strategy: native
+  error:
+    # 生产不向客户端回传堆栈/异常消息细节, 避免泄露内部结构
+    include-stacktrace: never
+    include-message: never
+    include-binding-errors: never
+
+spring:
+  # 生产日志默认 INFO; 可通过 CMPP_LOG_LEVEL 调整, 或 CMPP_LOG_FILE 输出到文件
+  output:
+    ansi:
+      enabled: never
+
+# 生产关闭 Knife4j/Swagger/OpenAPI 文档暴露(双保险: Nginx 层也对 /doc.html、/v3/api-docs 做内网限制)
+knife4j:
+  enable: false
+  production: true
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+# Actuator 仅暴露 health/info; health 详情仅授权可见(application.yml 已设 when_authorized)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+# Sa-Token 生产策略: 会话已持久化 Redis(P0-A); 令牌有效期/活跃超时可由环境变量收紧
+sa-token:
+  timeout: ${CMPP_SA_TOKEN_TIMEOUT:7200}
+  active-timeout: ${CMPP_SA_TOKEN_ACTIVE_TIMEOUT:1800}
+
+# CMPP 业务生产配置
+cmpp:
+  # CORS 白名单: 生产经 Nginx 同源访问时留空(不注册 CORS); 若前后端分域部署, 填精确来源, 逗号分隔
+  cors:
+    allowed-origins: ${CMPP_CORS_ALLOWED_ORIGINS:}
+  captcha:
+    # 生产默认开启验证码防暴力破解; 确有内网免验证码需求时显式置 false
+    enabled: ${CMPP_CAPTCHA_ENABLED:true}
+  upload:
+    dir: ${CMPP_UPLOAD_DIR:/app/data/upload}
+  node:
+    isolation:
+      # 行级数据权限灰度开关: 生产建议在完成 node_id 口径清洗后再置 true(默认 false 保持平滑)
+      enabled: ${CMPP_NODE_ISOLATION_ENABLED:false}
+
+logging:
+  level:
+    com.cmpp: ${CMPP_LOG_LEVEL:info}
+    org.flywaydb: warn
+  file:
+    name: ${CMPP_LOG_FILE:}

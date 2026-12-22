@@ -11,6 +11,11 @@ LABEL description="CMPP 内容管理与动态发布平台 - 后端(全新重构)
 
 WORKDIR /app
 
+# P0-B: 安装 curl 供容器 HEALTHCHECK 使用(eclipse-temurin:17-jre 默认不含 curl)
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
 # 复制本地预构建的可执行 jar(多模块 admin 启动模块 finalName=cmpp-admin)
 COPY cmpp-admin/target/cmpp-admin.jar /app/cmpp-admin.jar
 

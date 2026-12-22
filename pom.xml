@@ -117,6 +117,12 @@
                 <artifactId>sa-token-spring-boot3-starter</artifactId>
                 <version>${sa-token.version}</version>
             </dependency>
+            <!-- Sa-Token 会话持久化到 Redis (P0-A: 替代默认内存 DAO, 后端重启/多实例不丢登录态) -->
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-redis-jackson</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
 
             <!-- Knife4j OpenAPI3 (Jakarta) -->
             <dependency>

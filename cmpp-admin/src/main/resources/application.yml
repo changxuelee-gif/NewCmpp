@@ -73,15 +73,20 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 # Sa-Token 鉴权
+# P0-A: 已引入 sa-token-redis-jackson, 会话/Token 自动持久化到 spring.data.redis(默认 key 前缀 satoken:),
+#       后端重启不丢登录态; 多实例部署时共享同一 Redis 即可实现会话共享。
 sa-token:
   token-name: Authorization
   token-prefix: Bearer
-  timeout: 86400
-  active-timeout: -1
+  # 令牌有效期(秒), 默认 24h; 生产可通过 CMPP_SA_TOKEN_TIMEOUT 收紧(如 7200=2h)
+  timeout: ${CMPP_SA_TOKEN_TIMEOUT:86400}
+  # 临时活跃超时(秒), -1 表示不校验活跃; 生产可通过 CMPP_SA_TOKEN_ACTIVE_TIMEOUT 设为 1800(30min 无操作失效)
+  active-timeout: ${CMPP_SA_TOKEN_ACTIVE_TIMEOUT:-1}
   is-concurrent: true
   is-share: false
   token-style: uuid
   is-log: false
+  # Redis 持久化 DAO 由 sa-token-redis-jackson 自动装配, 无需显式配置 dao 类
 
 # CMPP 业务配置
 cmpp:
