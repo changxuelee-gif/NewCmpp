@@ -1,7 +1,7 @@
 # CMPP 内容管理与动态发布平台（全新重构版 · 交付总览）
 
 > 开发者：licx（李昌雪） · 2026-12
-> 仓库：**NewCmpp** ｜ GitHub：<https://github.com/changxuelee-gif/NewCmpp> ｜ Gitee：<https://gitee.com/yrCode/NewCmpp>
+> 仓库：**NewCmpp** ｜ GitHub：<https://github.com/changxuelee-gif/NewCmpp> ｜ Gitee：<https://gitee.com/yrCode/new-cmpp>
 > 安全：仓库不含任何真实生产口令与迁移导出数据；旧库连接经环境变量 / CLI 参数传入，`migration/**/output/` 不入库；默认账号与 `deploy/.env.example` 中的口令仅用于本地演示，生产部署务必更换。
 > 定位：以旧版 CMPP 内容管理 / 可视化表单 / 动态发布平台的**多年迭代业务逻辑为蓝本**，在保留「**节点（类租户）隔离 + 设计时 / 运行时双态**」核心语义的前提下，脱离老旧代码与缺失第三方 jar，采用现代主流技术栈 **greenfield 全量平移重构**。优化只发生在实现层（框架、存储、部署、可观测），**不改变旧系统的操作链与数据归属语义**，以保证平滑迁移。
 

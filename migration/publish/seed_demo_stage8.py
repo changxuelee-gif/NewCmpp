@@ -6,9 +6,13 @@
 开发者: licx 2026-12
 通过后端 API 创建 2 个 FreeMarker 演示模板 + 2 个已发布页面, 并匿名访问产生 PV/缓存日志,
 供浏览器截图与前台效果演示。重复执行先按 demo8_ 前缀物理清理。
-用法: python3 seed_demo_stage8.py
+用法:
+  CMPP_DB_PASSWORD=本地MySQL口令 python3 seed_demo_stage8.py
+  连接参数 CMPP_DB_HOST/PORT/USER/PASSWORD/NAME 均可用环境变量覆盖，
+  默认连 127.0.0.1:3306/cmpp_new（仅本地演示，生产勿用默认口令）。
 """
 import json
+import os
 import urllib.request
 import pymysql
 
@@ -82,8 +86,16 @@ ARTICLE_TPL = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 
 
 def cleanup():
-    conn = pymysql.connect(host="127.0.0.1", port=3306, user="root", password="Cmpp@2026",
-                           database="cmpp_new", charset="utf8mb4")
+    # 本地开发库连接走环境变量，避免把口令硬编码进公开仓库；
+    # 本地演示默认口令见 deploy/.env.example（仅 127.0.0.1，生产必须更换）。
+    conn = pymysql.connect(
+        host=os.environ.get("CMPP_DB_HOST", "127.0.0.1"),
+        port=int(os.environ.get("CMPP_DB_PORT", "3306")),
+        user=os.environ.get("CMPP_DB_USER", "root"),
+        password=os.environ.get("CMPP_DB_PASSWORD", "root"),
+        database=os.environ.get("CMPP_DB_NAME", "cmpp_new"),
+        charset="utf8mb4",
+    )
     cur = conn.cursor()
     cur.execute("DELETE FROM page_access_log WHERE page_code LIKE 'demo8_%'")
     cur.execute("DELETE FROM page_def WHERE page_code LIKE 'demo8_%'")
